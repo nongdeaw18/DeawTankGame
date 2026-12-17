@@ -19,8 +19,8 @@ import {
   WEAPONS,
   FANTASY_STAGES,
   ARTIFACT_CATALOG,
-} from './physics-weapons.js?v=step5';
-import { drawInjuryOverlay } from './avatar-camera.js?v=step5';
+} from './physics-weapons.js?v=step7';
+import { drawInjuryOverlay } from './avatar-camera.js?v=step7';
 
 const TEAM_COLORS = {
   alpha: { main: '#3b82f6', light: '#93c5fd' },
@@ -110,7 +110,7 @@ export class GameRenderer {
     this.offsetY = (h - WORLD_HEIGHT * this.scale) / 2;
   }
 
-  /** แคชรูป (Base64 / URL ภายนอก / .gif / Storage) พร้อมตั้ง crossOrigin='anonymous' และ Fallback กัน Canvas ดำ */
+  /** แคชรูป (Base64 / URL / .gif) พร้อมตั้ง crossOrigin='anonymous' และต่อเข้า hidden DOM เพื่อให้ .gif ขยับได้ */
   _img(src) {
     if (!src) return null;
     let entry = this.imageCache.get(src);
@@ -122,9 +122,21 @@ export class GameRenderer {
         entry.failed = true;
       };
       img.src = src;
+      // หากเป็น .gif ให้แนบเข้า DOM ที่ซ่อนไว้เพื่อไม่ให้เบราว์เซอร์หยุดเล่นเฟรม GIF
+      if (src.startsWith('data:image/gif') || /\.gif(\?|$)/i.test(src)) {
+        if (!this._gifBin) {
+          this._gifBin = document.createElement('div');
+          this._gifBin.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:2px;height:2px;opacity:0.001;pointer-events:none;overflow:hidden;';
+          document.body.appendChild(this._gifBin);
+        }
+        img.style.cssText = 'width:1px;height:1px;';
+        this._gifBin.appendChild(img);
+      }
       this.imageCache.set(src, entry);
       if (this.imageCache.size > 120) {
         const firstKey = this.imageCache.keys().next().value;
+        const old = this.imageCache.get(firstKey);
+        if (old?.img?.parentNode) old.img.parentNode.removeChild(old.img);
         this.imageCache.delete(firstKey);
       }
     }
@@ -560,15 +572,13 @@ export class GameRenderer {
       shakeX = Math.sin(p.hitTimer * 55) * 6;
       tilt = Math.sin(p.hitTimer * 40) * 0.24;
     }
-    const floats = vdef.skill === 'hover' || vdef.shape === 'spaceship' || vdef.shape === 'jet';
-    const hoverY = floats ? Math.sin(timeSec * 3.5 + p.x) * 3 - 4 : 0;
-
+    // ห้ามมียานพาหนะบินลอยได้เด็ดขาด — อยู่บนพื้นติดพื้นเสมอ
     ctx.save();
-    ctx.translate(p.x + shakeX, p.y + hoverY);
+    ctx.translate(p.x + shakeX, p.y);
 
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    ctx.fillStyle = 'rgba(0,0,0,0.38)';
     ctx.beginPath();
-    ctx.ellipse(0, 2 - hoverY, 26, 6, 0, 0, Math.PI * 2);
+    ctx.ellipse(0, 2, 26, 6, 0, 0, Math.PI * 2);
     ctx.fill();
 
     if (p.dbl) {
@@ -664,15 +674,19 @@ export class GameRenderer {
   _drawSkillVfx(ctx, skill, t, isActive) {
     ctx.save();
     const a = isActive ? 1 : 0.6;
-    if (skill === 'hover') {
-      for (let i = 0; i < 3; i++) {
-        const ph = (t * 1.6 + i / 3) % 1;
-        ctx.strokeStyle = `rgba(103, 232, 249, ${((1 - ph) * 0.55 * a).toFixed(2)})`;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(0, 6 + ph * 8, 16 + ph * 22, 4 + ph * 4, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
+    if (skill === 'bunker' || skill === 'hover') {
+      // ป้อมปืนยึดพื้น: ขาหยั่งเหล็กยึดพื้น + วงคลื่นเสริมพลังบนพื้น
+      ctx.strokeStyle = `rgba(167, 139, 250, ${(0.65 * a).toFixed(2)})`;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(-34, 0); ctx.lineTo(-24, -10);
+      ctx.moveTo(34, 0); ctx.lineTo(24, -10);
+      ctx.stroke();
+      ctx.fillStyle = `rgba(139, 92, 246, ${(0.18 * a).toFixed(2)})`;
+      ctx.beginPath();
+      ctx.ellipse(0, 0, 34, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
     } else if (skill === 'armor') {
       ctx.strokeStyle = `rgba(251, 191, 36, ${(0.5 * a).toFixed(2)})`;
       ctx.fillStyle = `rgba(251, 191, 36, ${(0.08 * a).toFixed(2)})`;
@@ -743,35 +757,38 @@ export class GameRenderer {
   }
 
   /**
-   * วาดตัวถังยาน (พิกัดหันขวา) และคืนตำแหน่งที่นั่ง/หัว { x, y, r }
-   * รองรับ shape: tank / spaceship / battleship / jet / image (รูปอัปโหลด)
+   * วาดตัวรถ (Chassis) และตัวปืน (Turret) แยก 2 ส่วนเพื่อให้ตัวปืนก้ม-เงยได้อิสระ
+   * รองรับ .gif / .png / .webp ทั้งตัวรถและตัวปืน
    */
   drawVehicleBody(ctx, vdef, team, angleDeg, timeSec) {
     const shape = vdef.shape || 'tank';
-    const img = shape === 'image' ? this._img(vdef.image) : null;
-    let pivotX = 4;
-    let pivotY = -20;
+    const chassisSrc = vdef.chassisImage || (shape === 'image' ? vdef.image : '');
+    const chassisImg = chassisSrc ? this._img(chassisSrc) : null;
+    const pivotX = Number(vdef.turretX ?? 4);
+    let pivotY = Number(vdef.turretY ?? -20);
 
-    if (shape === 'image') {
+    // 1. วาดตัวปืน (Turret) ด้านหลัง/บนตัวรถ หมุนตามองศา -angleDeg
+    if (chassisImg) {
       const w = Number(vdef.imgW) || 72;
-      const h = img ? (img.naturalHeight / img.naturalWidth) * w : w * 0.55;
-      pivotY = -h * 0.55;
+      const h = (chassisImg.naturalHeight / chassisImg.naturalWidth) * w;
+      if (vdef.turretY === undefined) pivotY = -h * 0.55;
       this._drawBarrel(ctx, pivotX, pivotY, angleDeg, team, vdef);
-      if (img) {
-        ctx.drawImage(img, -w / 2, -h, w, h);
-      } else {
-        ctx.fillStyle = team.main;
-        ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.roundRect(-w / 2, -h, w, h, 8);
-        ctx.fill();
-        ctx.stroke();
-        ctx.fillStyle = '#fff';
-        ctx.font = '700 10px system-ui, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('NO IMAGE', 0, -h / 2 + 3);
-      }
+      ctx.drawImage(chassisImg, -w / 2, -h, w, h);
+    } else if (shape === 'image') {
+      const w = Number(vdef.imgW) || 72;
+      const h = w * 0.55;
+      this._drawBarrel(ctx, pivotX, pivotY, angleDeg, team, vdef);
+      ctx.fillStyle = team.main;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-w / 2, -h, w, h, 8);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = '700 10px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('CHASSIS', 0, -h / 2 + 3);
     } else {
       this._drawBarrel(ctx, pivotX, pivotY, angleDeg, team, vdef);
       if (shape === 'tank') {
@@ -875,18 +892,25 @@ export class GameRenderer {
   }
 
   _drawBarrel(ctx, px, py, angleDeg, team, vdef) {
+    const turretImg = vdef.turretImage ? this._img(vdef.turretImage) : null;
     ctx.save();
     ctx.translate(px, py);
     ctx.rotate((-angleDeg * Math.PI) / 180);
-    ctx.fillStyle = '#cbd5e1';
-    ctx.strokeStyle = '#0f172a';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(0, -4, 30, 8, 3);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = vdef.bulletColor || team.main;
-    ctx.fillRect(24, -5, 6, 10);
+    if (turretImg) {
+      const tw = Number(vdef.turretW) || 36;
+      const th = (turretImg.naturalHeight / turretImg.naturalWidth) * tw;
+      ctx.drawImage(turretImg, -tw * 0.15, -th / 2, tw, th);
+    } else {
+      ctx.fillStyle = '#cbd5e1';
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(0, -4, 30, 8, 3);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = vdef.bulletColor || team.main;
+      ctx.fillRect(24, -5, 6, 10);
+    }
     ctx.restore();
   }
 
@@ -1116,7 +1140,14 @@ export class GameRenderer {
     }
     ctx.fillStyle = color;
 
-    switch (proj.shape) {
+    const projImg = proj.image ? this._img(proj.image) : null;
+    if (projImg) {
+      ctx.rotate(Math.atan2(proj.vy, proj.vx));
+      const w = size * 3.6;
+      const h = (projImg.naturalHeight / projImg.naturalWidth) * w;
+      ctx.drawImage(projImg, -w / 2, -h / 2, w, h);
+    } else {
+      switch (proj.shape) {
       case 'missile': {
         ctx.rotate(Math.atan2(proj.vy, proj.vx));
         ctx.beginPath();
@@ -1178,6 +1209,7 @@ export class GameRenderer {
         ctx.beginPath();
         ctx.arc(0, 0, size, 0, Math.PI * 2);
         ctx.fill();
+      }
     }
     ctx.restore();
   }

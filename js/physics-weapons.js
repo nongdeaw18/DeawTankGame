@@ -358,11 +358,11 @@ export const PHYS_DT = 1 / 120;
  * ============================================================================
  */
 export const VEHICLE_SKILLS = {
-  hover: { id: 'hover', name: 'ลอยตัว (Hover)', icon: '🌀', desc: 'ลอยเหนือน้ำ/ลาวาไม่จม และปีนเนินชันได้สูงขึ้น' },
-  armor: { id: 'armor', name: 'เกราะหนา (Heavy Armor)', icon: '🛡️', desc: 'ลดดาเมจที่ได้รับ 20%' },
-  windcutter: { id: 'windcutter', name: 'ตัดแรงลม (Wind Cutter)', icon: '🌬️', desc: 'กระสุนของเราโดนแรงลมน้อยลง 50%' },
-  radar: { id: 'radar', name: 'เรดาร์เก็บกล่อง (Scavenger Radar)', icon: '📡', desc: 'แรงระเบิดเก็บกล่องดรอปได้ไกลขึ้น +70px และเห็นตำแหน่งกล่อง' },
-  thruster: { id: 'thruster', name: 'ไอพ่นเทอร์โบ (Turbo Thruster)', icon: '🔥', desc: 'เคลื่อนที่เร็วขึ้น 40% และกินน้ำมันน้อยลง 30%' },
+  armor: { id: 'armor', name: 'เกราะหนา (Heavy Armor)', icon: '🛡️', desc: 'ลดดาเมจที่ได้รับ 20% • เลือดอึด' },
+  bunker: { id: 'bunker', name: 'ป้อมปืนยึดพื้น (Bunker)', icon: '🏰', desc: 'เพิ่ม HP สูงสุด +25 และยิงแรงขึ้น +10%' },
+  windcutter: { id: 'windcutter', name: 'ตัดแรงลม (Wind Cutter)', icon: '🌬️', desc: 'กระสุนโดนแรงลมน้อยลง 50%' },
+  radar: { id: 'radar', name: 'เรดาร์เก็บกล่อง (Scavenger Radar)', icon: '📡', desc: 'แรงระเบิดเก็บกล่องดรอปได้ไกลขึ้น +70px' },
+  thruster: { id: 'thruster', name: 'ล้อเทอร์โบติดพื้น (Ground Turbo)', icon: '🔥', desc: 'วิ่งบนพื้นเร็วขึ้น +40% และกินน้ำมันน้อยลง 30%' },
 };
 
 /**
@@ -382,35 +382,66 @@ export const ULTIMATES = {
  */
 export const DEFAULT_VEHICLES = {
   tank: {
-    id: 'tank', name: 'รถถัง', tag: 'Tank', icon: '🛡️', shape: 'tank', seat: 'open',
-    headX: 0, headY: -36, headR: 13.5, skill: 'armor', ultimate: 'shellstorm',
-    bulletColor: '#fbbf24', bulletShape: 'round', bulletSize: 1, image: '', imgW: 72, builtin: true, hidden: false,
+    id: 'tank', name: 'รถถังประจัญบาน', tag: 'เกราะหนัก +10% DMG', icon: '🛡️', shape: 'tank', seat: 'open',
+    headX: 0, headY: -36, headR: 13.5, turretX: 4, turretY: -20, turretW: 34,
+    skill: 'armor', ultimate: 'shellstorm',
+    speedMul: 0.9, fuelCostMul: 1.0, damageMul: 1.1, armorPct: 20, windResPct: 0, hpBonus: 15,
+    bulletColor: '#fbbf24', bulletShape: 'round', bulletSize: 1, image: '', chassisImage: '', turretImage: '', imgW: 72,
+    sound: { src: '', mode: 'count', count: 1 }, builtin: true, hidden: false,
   },
   spaceship: {
-    id: 'spaceship', name: 'ยานอวกาศ', tag: 'UFO', icon: '🛸', shape: 'spaceship', seat: 'dome',
-    headX: 0, headY: -28, headR: 13, skill: 'hover', ultimate: 'tractor',
-    bulletColor: '#a78bfa', bulletShape: 'plasma', bulletSize: 1, image: '', imgW: 72, builtin: true, hidden: false,
+    id: 'spaceship', name: 'ป้อมปืนแคร์ริเออร์', tag: 'ป้อมปืน +25 HP', icon: '🏰', shape: 'spaceship', seat: 'dome',
+    headX: 0, headY: -28, headR: 13, turretX: 4, turretY: -18, turretW: 34,
+    skill: 'bunker', ultimate: 'tractor',
+    speedMul: 0.78, fuelCostMul: 1.15, damageMul: 1.15, armorPct: 12, windResPct: 15, hpBonus: 25,
+    bulletColor: '#a78bfa', bulletShape: 'plasma', bulletSize: 1, image: '', chassisImage: '', turretImage: '', imgW: 72,
+    sound: { src: '', mode: 'count', count: 1 }, builtin: true, hidden: false,
   },
   battleship: {
-    id: 'battleship', name: 'เรือรบ', tag: 'Battleship', icon: '🚢', shape: 'battleship', seat: 'throne',
-    headX: -1, headY: -36, headR: 12.5, skill: 'radar', ultimate: 'barrage',
-    bulletColor: '#cbd5e1', bulletShape: 'missile', bulletSize: 1, image: '', imgW: 72, builtin: true, hidden: false,
+    id: 'battleship', name: 'รถตีนตะขาบเรดาร์', tag: 'เรดาร์ + ตัดลม', icon: '📡', shape: 'battleship', seat: 'throne',
+    headX: -1, headY: -36, headR: 12.5, turretX: 4, turretY: -19, turretW: 34,
+    skill: 'radar', ultimate: 'barrage',
+    speedMul: 1.05, fuelCostMul: 0.95, damageMul: 1.0, armorPct: 8, windResPct: 35, hpBonus: 0,
+    bulletColor: '#cbd5e1', bulletShape: 'missile', bulletSize: 1, image: '', chassisImage: '', turretImage: '', imgW: 72,
+    sound: { src: '', mode: 'count', count: 1 }, builtin: true, hidden: false,
   },
   jet: {
-    id: 'jet', name: 'เครื่องบินรบ', tag: 'Fighter Jet', icon: '✈️', shape: 'jet', seat: 'dome',
-    headX: 2, headY: -27, headR: 12.5, skill: 'thruster', ultimate: 'firecarpet',
-    bulletColor: '#fb923c', bulletShape: 'missile', bulletSize: 1, image: '', imgW: 72, builtin: true, hidden: false,
+    id: 'jet', name: 'รถจี๊ปเทอร์โบ', tag: 'วิ่งไว +40% ประหยัดน้ำมัน', icon: '🏎️', shape: 'jet', seat: 'dome',
+    headX: 2, headY: -27, headR: 12.5, turretX: 4, turretY: -18, turretW: 34,
+    skill: 'thruster', ultimate: 'firecarpet',
+    speedMul: 1.4, fuelCostMul: 0.7, damageMul: 0.95, armorPct: 0, windResPct: 10, hpBonus: -10,
+    bulletColor: '#fb923c', bulletShape: 'missile', bulletSize: 1, image: '', chassisImage: '', turretImage: '', imgW: 72,
+    sound: { src: '', mode: 'count', count: 1 }, builtin: true, hidden: false,
   },
 };
 
-/** แม่แบบยานใหม่ที่ Admin สร้างเพิ่ม */
+/** แม่แบบยานใหม่ที่ Admin สร้างเพิ่ม (ติดพื้นเท่านั้น ห้ามบินลอย) */
 export const DEFAULT_CUSTOM_VEHICLE = {
-  name: 'ยานใหม่', tag: 'Custom', icon: '🚀', shape: 'tank', seat: 'open',
-  headX: 0, headY: -36, headR: 13, skill: 'windcutter', ultimate: 'shellstorm',
-  bulletColor: '#fde047', bulletShape: 'star', bulletSize: 1, image: '', imgW: 72, builtin: false, hidden: false,
+  name: 'ยานใหม่', tag: 'Custom Ground', icon: '🚙', shape: 'tank', seat: 'open',
+  headX: 0, headY: -36, headR: 13, turretX: 4, turretY: -20, turretW: 34,
+  skill: 'windcutter', ultimate: 'shellstorm',
+  speedMul: 1.0, fuelCostMul: 1.0, damageMul: 1.0, armorPct: 5, windResPct: 10, hpBonus: 0,
+  bulletColor: '#fde047', bulletShape: 'star', bulletSize: 1, image: '', chassisImage: '', turretImage: '', imgW: 72,
+  sound: { src: '', mode: 'count', count: 1 }, builtin: false, hidden: false,
 };
 
-export const BULLET_SHAPES = { round: 'ลูกกลม', missile: 'มิสไซล์', star: 'ดาว', plasma: 'พลาสมา' };
+/** แม่แบบลูกกระสุนที่ Admin สร้างเพิ่ม (รองรับ .gif + Split/Scatter + Area/Splash + เสียง) */
+export const DEFAULT_CUSTOM_BULLET = {
+  name: 'กระสุนพิเศษ',
+  icon: '🎇',
+  image: '',
+  shape: 'star',
+  color: '#f43f5e',
+  size: 1.15,
+  damage: 32,
+  radius: 56,
+  splitCount: 0,  // 0 = ไม่แตก, 3 หรือ 5 = แตกกระจายกลางอากาศ (Split/Scatter)
+  areaMul: 1.0,   // ตัวคูณระยะวงกว้าง (Area/Splash)
+  windMul: 1.0,
+  sound: { src: '', mode: 'count', count: 1 },
+};
+
+export const BULLET_SHAPES = { round: 'ลูกกลม', missile: 'มิสไซล์', star: 'ดาว', plasma: 'พลาสมา', image: 'ใช้รูป/GIF ที่อัปโหลด' };
 export const SEAT_TYPES = { open: 'ห้องคนขับเปิด (Open)', dome: 'โดมกระจก (Dome)', throne: 'บัลลังก์ (Throne)' };
 export const VEHICLE_SHAPES = { tank: 'ตัวถังรถถัง', spaceship: 'ตัวถัง UFO', battleship: 'ตัวถังเรือรบ', jet: 'ตัวถังเครื่องบิน', image: 'ใช้รูปที่อัปโหลด' };
 
@@ -972,16 +1003,11 @@ export function traceLaserBeam({ startX, startY, dirX, dirY, piercePixels, terra
 /**
  * วางพาหนะให้ตกแนบพื้นดินอย่างเป็นธรรมชาติ (หลังระเบิดหรือเคลื่อนที่)
  */
-export function settleEntityOnGround(entity, terrain, waterLevel = WATER_LEVEL, canHover = false) {
-  // หาจุดพื้นผิวใต้ตัวผู้เล่น
+export function settleEntityOnGround(entity, terrain, waterLevel = WATER_LEVEL) {
+  // หาจุดพื้นผิวใต้ตัวผู้เล่น (ห้ามยานพาหนะลอยเด็ดขาด — ติดพื้นเสมอ)
   const groundY = Math.min(WORLD_HEIGHT, terrain.getSurfaceY(entity.x, Math.max(0, entity.y - 12)));
 
-  // พื้นอยู่ต่ำกว่าระดับน้ำ/ลาวา -> จม (ยกเว้นยานที่มีสกิลลอยตัว Hover)
   if (groundY >= waterLevel - 2) {
-    if (canHover) {
-      entity.y = waterLevel - 8;
-      return { fellInWater: false, floating: true };
-    }
     entity.y = Math.min(groundY, waterLevel + 6);
     return { fellInWater: true };
   }

@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>ครูเดียวรถถังเดือด — Artillery Arena Online</title>
   <!-- ใช้ Relative Path เท่านั้นเพื่อให้ทำงานบน GitHub Pages ได้สมบูรณ์ -->
-  <link rel="stylesheet" href="./css/style.css?v=step6" />
+  <link rel="stylesheet" href="./css/style.css?v=step7" />
 </head>
 <body>
   <!-- =====================================================================
@@ -437,14 +437,34 @@
           </div>
         </div>
 
-        <!-- จัดการยานพาหนะ (แก้ไขตำแหน่งหัว / รูปทรงกระสุน / เพิ่มยานใหม่) -->
+        <!-- จัดการยานพาหนะ (แยกตัวรถ Chassis + ตัวปืน Turret .gif + คุณสมบัติ + เสียงรถถัง) -->
         <div class="admin-section">
           <div class="admin-section-head">
-            <h4>🚀 จัดการยานพาหนะ &amp; สร้างยานใหม่</h4>
+            <h4>🚀 จัดการยานพาหนะ (ตัวรถ Chassis / ตัวปืน Turret / เสียง)</h4>
             <button id="btn-admin-add-vehicle" class="btn btn-primary btn-xs" type="button">➕ เพิ่มยานใหม่</button>
           </div>
           <div id="admin-vehicle-list" class="admin-vehicle-list"></div>
           <input id="input-admin-vehicle-img" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+          <input id="input-admin-turret-img" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+        </div>
+
+        <!-- จัดการลูกกระสุน (อัปโหลด .gif / Split-Scatter / Area-Splash / เสียงกระสุน) -->
+        <div class="admin-section">
+          <div class="admin-section-head">
+            <h4>💣 จัดการลูกกระสุน &amp; เอฟเฟกต์พิเศษ (Split / Area / เสียง)</h4>
+            <button id="btn-admin-add-bullet" class="btn btn-primary btn-xs" type="button">➕ เพิ่มกระสุนใหม่</button>
+          </div>
+          <div id="admin-bullet-list" class="admin-vehicle-list"></div>
+          <input id="input-admin-bullet-img" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+        </div>
+
+        <!-- เสียงยิงพลาด & เสียงฉากต่าง ๆ (ก่อนเข้าฉาก + วนลูปในฉาก) -->
+        <div class="admin-section">
+          <h4>🔊 เสียงเอฟเฟกต์ยิงพลาด &amp; เสียงประจำฉาก</h4>
+          <div id="admin-miss-audio" class="admin-audio-row"></div>
+          <div class="drop-rates-title" style="margin-top:6px;">เสียงประจำด่าน (เสียงก่อนเข้าฉาก &amp; เสียงวนลูปในฉาก)</div>
+          <div id="admin-stage-audio-list" class="admin-vehicle-list"></div>
+          <input id="input-admin-audio" type="file" accept="audio/*" hidden />
         </div>
 
         <div class="admin-danger-zone">
@@ -494,6 +514,6 @@
   </div>
 
   <!-- โหลดโมดูลหลักแบบ ES Modules ด้วย Relative Path -->
-  <script type="module" src="./js/main.js?v=step5"></script>
+  <script type="module" src="./js/main.js?v=step7"></script>
 </body>
 </html>

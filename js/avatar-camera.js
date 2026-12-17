@@ -436,3 +436,51 @@ export function drawInjuryOverlay(ctx, cx, cy, r, dmg, timeSec = 0, hitTimer = 0
 
   ctx.restore();
 }
+
+/**
+ * ============================================================================
+ * อัปโหลดรูปภาพหรือ .gif (รักษาแอนิเมชัน .gif ต้นฉบับไว้ ไม่แปลงเป็นภาพนิ่ง)
+ * ============================================================================
+ */
+export function fileToMediaDataUrl(file, maxW = 160, maxH = 110, maxGifBytes = 650000) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('image/')) {
+      reject(new Error('กรุณาเลือกไฟล์รูปภาพหรือ .gif (GIF, PNG, JPG, WebP)'));
+      return;
+    }
+    if (file.type === 'image/gif') {
+      if (file.size > maxGifBytes) {
+        reject(new Error(`ไฟล์ .gif ใหญ่เกินไป (${Math.round(file.size / 1024)} KB) กรุณาใช้ไฟล์ไม่เกิน ${Math.round(maxGifBytes / 1024)} KB`));
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('อ่านไฟล์ .gif ไม่สำเร็จ'));
+      reader.onload = (ev) => resolve(ev.target.result);
+      reader.readAsDataURL(file);
+      return;
+    }
+    fileToResizedDataUrl(file, maxW, maxH).then(resolve, reject);
+  });
+}
+
+/**
+ * ============================================================================
+ * อัปโหลดไฟล์เสียง (.mp3, .wav, .ogg, .m4a, .webm) เป็น Base64 Data URL
+ * ============================================================================
+ */
+export function fileToAudioDataUrl(file, maxBytes = 1500000) {
+  return new Promise((resolve, reject) => {
+    if (!file || !file.type.startsWith('audio/')) {
+      reject(new Error('กรุณาเลือกไฟล์เสียง (MP3, WAV, OGG, M4A, WebM)'));
+      return;
+    }
+    if (file.size > maxBytes) {
+      reject(new Error(`ไฟล์เสียงใหญ่เกินไป (${Math.round(file.size / 1024)} KB) กรุณาใช้ไฟล์ไม่เกิน ${Math.round(maxBytes / 1024)} KB`));
+      return;
+    }
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('อ่านไฟล์เสียงไม่สำเร็จ'));
+    reader.onload = (ev) => resolve(ev.target.result);
+    reader.readAsDataURL(file);
+  });
+}

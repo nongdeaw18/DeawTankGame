@@ -11,13 +11,14 @@
  * ============================================================================
  */
 
-import { DEFAULT_GAME_SETTINGS } from './firebase-config.js?v=step5';
+import { DEFAULT_GAME_SETTINGS } from './firebase-config.js?v=step7';
 import {
   AvatarUploadManager,
   createDefaultAvatar,
   estimateBase64KB,
-  fileToResizedDataUrl,
-} from './avatar-camera.js?v=step5';
+  fileToMediaDataUrl,
+  fileToAudioDataUrl,
+} from './avatar-camera.js?v=step7';
 import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
@@ -32,6 +33,7 @@ import {
   ULTIMATES,
   DEFAULT_VEHICLES,
   DEFAULT_CUSTOM_VEHICLE,
+  DEFAULT_CUSTOM_BULLET,
   BULLET_SHAPES,
   SEAT_TYPES,
   VEHICLE_SHAPES,
@@ -51,9 +53,9 @@ import {
   describeArtifact,
   isSuddenDeath,
   getWaterLevel,
-} from './physics-weapons.js?v=step5';
-import { GameRenderer } from './renderer.js?v=step5';
-import { MultiplayerService, getEquippedArtifacts } from './multiplayer.js?v=step5';
+} from './physics-weapons.js?v=step7';
+import { GameRenderer } from './renderer.js?v=step7';
+import { MultiplayerService, getEquippedArtifacts } from './multiplayer.js?v=step7';
 
 const ADMIN_PIN = '12345';
 
@@ -66,6 +68,8 @@ class SoundEngine {
   constructor() {
     this.enabled = true;
     this.ctx = null;
+    this.bgmAudio = null;
+    this.activeLoops = new Set();
   }
 
   _ensureCtx() {
@@ -82,7 +86,62 @@ class SoundEngine {
 
   toggle() {
     this.enabled = !this.enabled;
+    if (!this.enabled) this.stopBgm();
     return this.enabled;
+  }
+
+  /**
+   * เล่นไฟล์เสียงที่อัปโหลดไว้ (รองรับทั้งโหมดวนลูป loop และพูด/เล่นซ้ำตามจำนวนครั้ง count)
+   */
+  playCustomAudio(cfg, { isBgm = false } = {}) {
+    if (!this.enabled || !cfg || !cfg.src) return null;
+    if (isBgm) this.stopBgm();
+
+    const mode = cfg.mode || (isBgm ? 'loop' : 'count');
+    const maxCount = Math.max(1, Math.min(10, Number(cfg.count) || 1));
+    let played = 0;
+
+    const audio = new Audio(cfg.src);
+    audio.volume = isBgm ? 0.35 : 0.78;
+
+    if (mode === 'loop') {
+      audio.loop = true;
+      if (isBgm) this.bgmAudio = audio;
+      else this.activeLoops.add(audio);
+      audio.play().catch(() => {});
+      return audio;
+    }
+
+    audio.onended = () => {
+      played += 1;
+      if (played < maxCount && this.enabled) {
+        audio.currentTime = 0;
+        audio.play().catch(() => {});
+      }
+    };
+    if (isBgm) this.bgmAudio = audio;
+    audio.play().catch(() => {});
+    return audio;
+  }
+
+  stopBgm() {
+    if (this.bgmAudio) {
+      try {
+        this.bgmAudio.pause();
+        this.bgmAudio.currentTime = 0;
+      } catch {
+        // ignore
+      }
+      this.bgmAudio = null;
+    }
+    for (const a of this.activeLoops) {
+      try {
+        a.pause();
+      } catch {
+        // ignore
+      }
+    }
+    this.activeLoops.clear();
   }
 
   playClick() {
@@ -1076,6 +1135,7 @@ class ArtilleryArenaApp {
     const bonus = computeArtifactBonuses(base.art);
     const vdef = this._getVehicleDef(base.vehicleId);
     const maxFuel = Math.round(100 * (1 + (bonus.fuelPct || 0) / 100));
+    const baseHp = this.settings.initialHp + (bonus.hpFlat || 0) + (vdef.hpBonus || 0);
     return {
       id: base.id,
       profileKey: base.profileKey || '',
@@ -1092,8 +1152,8 @@ class ArtilleryArenaApp {
       y: base.y,
       angle: base.angle ?? 45,
       facing: base.facing ?? 1,
-      hp: base.hp ?? this.settings.initialHp + (bonus.hpFlat || 0),
-      maxHp: base.maxHp ?? this.settings.initialHp + (bonus.hpFlat || 0),
+      hp: base.hp ?? Math.max(40, baseHp),
+      maxHp: base.maxHp ?? Math.max(40, baseHp),
       fuel: base.fuel ?? maxFuel,
       maxFuel,
       ult: base.ult ?? 0,
@@ -1154,6 +1214,12 @@ class ArtilleryArenaApp {
     this._renderWeaponBar();
     this._refreshGameHUD();
 
+    // เล่นเสียงก่อนเข้าฉาก (Intro) และเสียงวนลูปในฉาก (BGM) ถ้า Admin ตั้งค่าไว้
+    this.sound.stopBgm();
+    const sAudio = this.settings.stageAudio?.[stage.id];
+    if (sAudio?.intro?.src) this.sound.playCustomAudio(sAudio.intro, { isBgm: false });
+    if (sAudio?.bgm?.src) this.sound.playCustomAudio(sAudio.bgm, { isBgm: true });
+
     if (this.settings.cratesEnabled && this.settings.crateIntervalTurns === 1) {
       if (this.matchType !== 'online' || this.mp.isHost) {
         this._spawnAirDropCrate();
@@ -1163,6 +1229,7 @@ class ArtilleryArenaApp {
 
   exitToLobby() {
     this.game.running = false;
+    this.sound.stopBgm();
     this.input.charging = false;
     this.input.overchargeLocked = false;
     this._updateFireRingUI(0, false);
@@ -1417,10 +1484,27 @@ class ArtilleryArenaApp {
     return !!this._getControllableActivePlayer();
   }
 
+  _getAllWeapons() {
+    const out = { ...WEAPONS };
+    for (const [id, b] of Object.entries(this.settings.customBullets || {})) {
+      if (!b) continue;
+      out[id] = {
+        ...DEFAULT_CUSTOM_BULLET,
+        ...b,
+        id,
+        shortName: (b.name || 'Custom').slice(0, 8),
+        infinite: true,
+        isCustom: true,
+      };
+    }
+    return out;
+  }
+
   _selectWeapon(weaponId) {
     const p = this._getControllableActivePlayer();
     if (!p) return;
-    const weapon = WEAPONS[weaponId];
+    const allW = this._getAllWeapons();
+    const weapon = allW[weaponId];
     if (!weapon) return;
     if (!weapon.infinite && (p.ammo[weaponId] || 0) <= 0) return;
 
@@ -1435,17 +1519,20 @@ class ArtilleryArenaApp {
     const p = this._getActivePlayer();
     bar.innerHTML = '';
 
-    for (const w of Object.values(WEAPONS)) {
+    for (const w of Object.values(this._getAllWeapons())) {
       const ammo = p ? (w.infinite ? '∞' : p.ammo[w.id] || 0) : 0;
       const disabled = !p || !p.isLocalControl || (!w.infinite && ammo <= 0);
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `weapon-btn ${this.game.selectedWeapon === w.id ? 'selected' : ''}`;
       btn.disabled = disabled;
-      btn.title = `${w.name}: ${w.desc}`;
+      btn.title = `${w.name}: ดาเมจ ${w.damage} • รัศมี ${Math.round((w.radius || 40) * (w.areaMul || 1))}${w.splitCount ? ` • แตก ${w.splitCount} ลูก` : ''}`;
+      const iconHtml = w.image
+        ? `<img src="${w.image}" alt="" style="width:18px;height:18px;object-fit:contain;" />`
+        : `<span class="w-icon">${w.icon || '💣'}</span>`;
       btn.innerHTML = `
-        <span class="w-icon">${w.icon}</span>
-        <span class="w-name">${w.shortName}</span>
+        ${iconHtml}
+        <span class="w-name">${this._esc(w.shortName || w.name)}</span>
         <span class="w-ammo">${ammo}</span>
       `;
       btn.addEventListener('click', () => this._selectWeapon(w.id));
@@ -1614,7 +1701,8 @@ class ArtilleryArenaApp {
   }
 
   _executeWeaponFire(shooter, weaponId, power, consumeAmmo = true) {
-    const weapon = WEAPONS[weaponId] || WEAPONS.cannon;
+    const allW = this._getAllWeapons();
+    const weapon = allW[weaponId] || WEAPONS.cannon;
     if (consumeAmmo && !weapon.infinite) {
       shooter.ammo[weaponId] = Math.max(0, (shooter.ammo[weaponId] || 1) - 1);
       if (shooter.ammo[weaponId] === 0) {
@@ -1623,6 +1711,7 @@ class ArtilleryArenaApp {
     }
 
     this.game.phase = 'firing';
+    this.game.shotDealtDamage = false;
     this.game.ultArmed = false;
     const damageMultiplier = shooter.dbl ? 2.0 : 1.0;
 
@@ -1643,16 +1732,18 @@ class ArtilleryArenaApp {
   }
 
   _spawnShotVolley(shooter, weaponId, power, damageMultiplier) {
-    const weapon = WEAPONS[weaponId] || WEAPONS.cannon;
+    const allW = this._getAllWeapons();
+    const weapon = allW[weaponId] || WEAPONS.cannon;
     const vec = computeLaunchVector(shooter, shooter.angle, power, weaponId);
     const stagePhys = this.game.stage?.physics || {};
     const sdBonus = this.game.suddenDeath ? 1 + (this.settings.suddenDeath?.damageBonusPct || 25) / 100 : 1;
     const artDmgBonus = 1 + (shooter.bonus?.dmgPct || 0) / 100;
+    const vehDmgMul = shooter.vdef?.damageMul || 1.0;
     const isCrit = Math.random() * 100 < (shooter.bonus?.critPct || 0);
     const critMul = isCrit ? 1.45 : 1.0;
 
     const envDmgMul = weapon.isBeam ? stagePhys.laserDamageMul || 1.0 : stagePhys.damageMul || 1.0;
-    const totalDmgMul = damageMultiplier * envDmgMul * sdBonus * artDmgBonus * critMul;
+    const totalDmgMul = damageMultiplier * envDmgMul * sdBonus * artDmgBonus * vehDmgMul * critMul;
 
     if (weapon.isBeam) {
       const isMega = weaponId === 'mega_laser';
@@ -1704,15 +1795,19 @@ class ArtilleryArenaApp {
       return;
     }
 
-    this.sound.playFire();
+    if (weapon.sound?.src) this.sound.playCustomAudio(weapon.sound);
+    else this.sound.playFire();
+
     const volleyCount = weaponId === 'barrage' ? 4 : 1;
-    const windRes = Math.max(0.2, 1 - (shooter.bonus?.windResPct || 0) / 100);
+    const windRes = Math.max(0.15, 1 - ((shooter.bonus?.windResPct || 0) + (shooter.vdef?.windResPct || 0)) / 100);
     const skillWindMul = shooter.vdef?.skill === 'windcutter' ? 0.5 : 1.0;
+    const effRadius = Math.round((weapon.radius || 40) * (weapon.areaMul || 1));
 
     for (let i = 0; i < volleyCount; i++) {
       const spreadAngle = volleyCount > 1 ? (i - 1.5) * 3.5 : 0;
       const v = computeLaunchVector(shooter, shooter.angle + spreadAngle, power, weaponId);
       const boobyMul = shooter.booby ? 0.72 : 1.0;
+      const useCustomImg = weapon.image || (weaponId === 'cannon' && shooter.vdef?.bulletShape === 'image' ? shooter.vdef?.bulletImage : '');
       this.game.projectiles.push({
         id: Math.random().toString(36).slice(2),
         shooterId: shooter.id,
@@ -1724,10 +1819,12 @@ class ArtilleryArenaApp {
         windMul: (weapon.windMul || 1) * windRes * skillWindMul,
         damage: Math.round(weapon.damage * totalDmgMul),
         isCrit,
-        radius: weapon.radius,
-        color: weaponId === 'cannon' ? shooter.vdef?.bulletColor || weapon.color : weapon.color,
-        shape: weaponId === 'cannon' ? shooter.vdef?.bulletShape || 'round' : 'missile',
-        size: weaponId === 'cannon' ? shooter.vdef?.bulletSize || 1 : 1,
+        radius: effRadius,
+        splitCount: weaponId === 'cluster' ? 5 : Number(weapon.splitCount) || 0,
+        image: useCustomImg || '',
+        color: weapon.isCustom ? weapon.color : weaponId === 'cannon' ? shooter.vdef?.bulletColor || weapon.color : weapon.color,
+        shape: weapon.isCustom ? weapon.shape || 'star' : weaponId === 'cannon' ? shooter.vdef?.bulletShape || 'round' : 'missile',
+        size: weapon.isCustom ? weapon.size || 1 : weaponId === 'cannon' ? shooter.vdef?.bulletSize || 1 : 1,
         isSub: false,
         splitDone: false,
         age: 0,
@@ -1867,7 +1964,9 @@ class ArtilleryArenaApp {
 
     let poseChanged = false;
     const isThruster = active.vdef?.skill === 'thruster';
-    const moveSpeed = isThruster ? 185 : 135;
+    const vehSpeedMul = active.vdef?.speedMul || (isThruster ? 1.4 : 1.0);
+    const vehFuelMul = active.vdef?.fuelCostMul || (isThruster ? 0.7 : 1.0);
+    const moveSpeed = 135 * vehSpeedMul;
     let joyMoveAxis = 0;
     if (this.input.joyActive && !this.input.joyAimOnly && Math.abs(this.input.joyX) > 0.25) {
       joyMoveAxis = this.input.joyX;
@@ -1883,11 +1982,10 @@ class ArtilleryArenaApp {
       active.facing = moveAxis > 0 ? 1 : -1;
       const nextX = Math.max(36, Math.min(WORLD_WIDTH - 36, active.x + dx));
       const nextY = g.terrain.getSurfaceY(nextX, Math.max(0, active.y - 26));
-      const maxClimb = active.vdef?.skill === 'hover' ? 36 : 24;
-      if (active.y - nextY <= maxClimb && nextY < g.waterLevel) {
+      if (active.y - nextY <= 24 && nextY < g.waterLevel) {
         active.x = nextX;
         active.y = nextY;
-        const fuelMul = (g.stage?.physics?.fuelCostMul || 1.0) * (isThruster ? 0.7 : 1.0);
+        const fuelMul = (g.stage?.physics?.fuelCostMul || 1.0) * vehFuelMul;
         active.fuel = Math.max(0, active.fuel - Math.abs(dx) * 0.42 * fuelMul);
         document.getElementById('hud-fuel-fill').style.width = `${(active.fuel / active.maxFuel) * 100}%`;
         poseChanged = true;
@@ -1963,10 +2061,11 @@ class ArtilleryArenaApp {
         proj.x += proj.vx * PHYS_DT;
         proj.y += proj.vy * PHYS_DT;
 
-        if (proj.weaponId === 'cluster' && !proj.isSub && !proj.splitDone && proj.vy > 30 && proj.age > 0.25) {
+        if (proj.splitCount > 0 && !proj.isSub && !proj.splitDone && proj.vy > 30 && proj.age > 0.25) {
           proj.splitDone = true;
           this.sound.playExplosion(false);
-          for (let k = -2; k <= 2; k++) {
+          const half = Math.floor(proj.splitCount / 2);
+          for (let k = -half; k <= half; k++) {
             surviving.push({
               ...proj,
               id: Math.random().toString(36).slice(2),
@@ -2012,6 +2111,13 @@ class ArtilleryArenaApp {
 
     if (g.projectiles.length === 0 && g.beams.length === 0 && !g.pendingSecondShot && !g.cutIn) {
       if (g.impactFocus && g.impactFocus.timer > 0.2) return;
+      // หากยิงจบแล้วไม่โดนศัตรูเลย -> เล่นเสียงเอฟเฟกต์การยิงพลาด
+      if (!g.shotDealtDamage && !g.missPlayed) {
+        g.missPlayed = true;
+        const ap = this._getActivePlayer();
+        if (ap) this._spawnFloatingText(ap.x, ap.y - 68, '💨 MISS!', '#94a3b8');
+        if (this.settings.missSound?.src) this.sound.playCustomAudio(this.settings.missSound);
+      }
       if (!this._checkVictory()) {
         this._advanceTurn();
       }
@@ -2064,9 +2170,11 @@ class ArtilleryArenaApp {
   _applyDamage(victim, attacker, rawDamage, weaponId, isCrit = false) {
     let finalDmg = rawDamage;
 
-    // สกิลเกราะหนา (Heavy Armor) + Artifact defPct
-    const armorReduction = (victim.vdef?.skill === 'armor' ? 0.2 : 0) + (victim.bonus?.defPct || 0) / 100;
+    // สกิลเกราะหนา (Heavy Armor) + คุณสมบัติรถ + Artifact defPct
+    const vehArmor = (victim.vdef?.armorPct ?? (victim.vdef?.skill === 'armor' ? 20 : 0)) / 100;
+    const armorReduction = vehArmor + (victim.bonus?.defPct || 0) / 100;
     finalDmg = Math.max(2, Math.round(finalDmg * (1 - Math.min(0.65, armorReduction))));
+    if (attacker && victim.team !== attacker.team) this.game.shotDealtDamage = true;
 
     if (victim.shield && attacker && attacker.id !== victim.id) {
       victim.shield = false;
@@ -2128,8 +2236,7 @@ class ArtilleryArenaApp {
   _settleAllPlayers() {
     for (const p of this.game.players) {
       if (!p.alive) continue;
-      const canHover = p.vdef?.skill === 'hover';
-      const res = settleEntityOnGround(p, this.game.terrain, this.game.waterLevel, canHover);
+      const res = settleEntityOnGround(p, this.game.terrain, this.game.waterLevel);
       if (res.fellInWater) {
         p.hp = 0;
         p.alive = false;
@@ -2282,6 +2389,11 @@ class ArtilleryArenaApp {
     const nextWind = this._randomWind(g.stage);
     const nextPlayer = g.players[nextIdx];
     nextPlayer.fuel = nextPlayer.maxFuel;
+    g.missPlayed = false;
+    g.shotDealtDamage = false;
+    if (nextPlayer.vdef?.sound?.src) {
+      this.sound.playCustomAudio(nextPlayer.vdef.sound);
+    }
 
     // ชาร์จเกจท่าไม้ตายรายเทิร์น
     const ultPerTurn = this.settings.ultCharge?.perTurn ?? 10;
@@ -2399,6 +2511,7 @@ class ArtilleryArenaApp {
     const didLocalWin = winnerSide === localPlayer.team;
     const winners = g.players.filter((p) => p.team === winnerSide).map((p) => p.name).join(', ');
 
+    this.sound.stopBgm();
     this.sound.playFanfare(didLocalWin);
     if (this.matchType === 'online' && this.mp.isHost) {
       this.mp.setRoomFinished();
@@ -2811,20 +2924,82 @@ class ArtilleryArenaApp {
       this._renderAdminVehicleList();
     });
 
-    // อัปโหลดรูปยานใน Admin (รองรับ GIF/PNG/WebP)
+    // อัปโหลดตัวรถ (Chassis) .gif / รูป
     const vImgInput = document.getElementById('input-admin-vehicle-img');
     vImgInput.addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
       vImgInput.value = '';
       if (!file || !this.editingVehicleTargetId) return;
       try {
-        const dataUrl = await fileToResizedDataUrl(file, 160, 110);
+        const dataUrl = await fileToMediaDataUrl(file, 160, 110);
         const v = this.settings.vehicles[this.editingVehicleTargetId];
         if (v) {
+          v.chassisImage = dataUrl;
           v.image = dataUrl;
           v.shape = 'image';
           this._renderAdminVehicleList();
         }
+      } catch (err) {
+        this.showToast(err.message, 'error');
+      }
+    });
+
+    // อัปโหลดตัวปืน (Turret) .gif / รูป
+    const tImgInput = document.getElementById('input-admin-turret-img');
+    tImgInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      tImgInput.value = '';
+      if (!file || !this.editingVehicleTargetId) return;
+      try {
+        const dataUrl = await fileToMediaDataUrl(file, 120, 70);
+        const v = this.settings.vehicles[this.editingVehicleTargetId];
+        if (v) {
+          v.turretImage = dataUrl;
+          this._renderAdminVehicleList();
+        }
+      } catch (err) {
+        this.showToast(err.message, 'error');
+      }
+    });
+
+    // เพิ่มลูกกระสุนใหม่
+    document.getElementById('btn-admin-add-bullet').addEventListener('click', () => {
+      const id = 'b_' + Math.random().toString(36).slice(2, 7);
+      if (!this.settings.customBullets) this.settings.customBullets = {};
+      this.settings.customBullets[id] = { ...DEFAULT_CUSTOM_BULLET, id, name: 'กระสุน ' + id.slice(-2) };
+      this._renderAdminBulletList();
+    });
+
+    // อัปโหลดรูป / .gif ลูกกระสุน
+    const bImgInput = document.getElementById('input-admin-bullet-img');
+    bImgInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      bImgInput.value = '';
+      if (!file || !this.editingBulletTargetId) return;
+      try {
+        const dataUrl = await fileToMediaDataUrl(file, 80, 80);
+        const b = this.settings.customBullets?.[this.editingBulletTargetId];
+        if (b) {
+          b.image = dataUrl;
+          b.shape = 'image';
+          this._renderAdminBulletList();
+        }
+      } catch (err) {
+        this.showToast(err.message, 'error');
+      }
+    });
+
+    // อัปโหลดไฟล์เสียงกลาง (รถถัง, กระสุน, ยิงพลาด, ฉาก)
+    const audioInput = document.getElementById('input-admin-audio');
+    audioInput.addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      audioInput.value = '';
+      if (!file || !this.editingAudioCallback) return;
+      try {
+        const dataUrl = await fileToAudioDataUrl(file);
+        this.editingAudioCallback(dataUrl);
+        this.editingAudioCallback = null;
+        this.showToast('🔊 อัปโหลดไฟล์เสียงสำเร็จ!', 'success');
       } catch (err) {
         this.showToast(err.message, 'error');
       }
@@ -2908,6 +3083,55 @@ class ArtilleryArenaApp {
     document.getElementById('rate-booby').value = r.booby;
     document.getElementById('rate-double').value = r.double;
     this._renderAdminVehicleList();
+    this._renderAdminBulletList();
+    this._renderAdminAudioSettings();
+  }
+
+  /** สร้างตัวควบคุมไฟล์เสียง + โหมดวนลูป/จำนวนครั้งที่ใช้ซ้ำได้ทุกที่ใน Admin */
+  _buildAudioWidget(label, audioObj, onChanged, { allowLoop = true } = {}) {
+    const wrap = document.createElement('div');
+    wrap.className = 'admin-audio-inline';
+    const hasAudio = !!(audioObj && audioObj.src);
+    const mode = audioObj?.mode || 'count';
+    const count = audioObj?.count || 1;
+
+    wrap.innerHTML = `
+      <span><strong>${label}:</strong> ${hasAudio ? '✅ มีเสียง' : '—'}</span>
+      <button type="button" class="btn btn-secondary btn-xs btn-up-aud">🔊 อัปโหลด</button>
+      ${hasAudio ? '<button type="button" class="btn btn-primary btn-xs btn-test-aud">▶️</button><button type="button" class="btn btn-danger btn-xs btn-clr-aud">✖</button>' : ''}
+      <select class="sel-aud-mode">
+        <option value="count" ${mode === 'count' ? 'selected' : ''}>พูด/เล่นตามจำนวนครั้ง</option>
+        ${allowLoop ? `<option value="loop" ${mode === 'loop' ? 'selected' : ''}>วนลูปตลอด</option>` : ''}
+      </select>
+      <input type="number" class="inp-aud-count" min="1" max="10" value="${count}" style="width:44px; ${mode === 'loop' ? 'display:none' : ''}" title="จำนวนครั้ง" />
+    `;
+
+    wrap.querySelector('.btn-up-aud').addEventListener('click', () => {
+      this.editingAudioCallback = (src) => {
+        audioObj.src = src;
+        onChanged();
+      };
+      document.getElementById('input-admin-audio').click();
+    });
+    const testBtn = wrap.querySelector('.btn-test-aud');
+    if (testBtn) testBtn.addEventListener('click', () => this.sound.playCustomAudio(audioObj));
+    const clrBtn = wrap.querySelector('.btn-clr-aud');
+    if (clrBtn) {
+      clrBtn.addEventListener('click', () => {
+        audioObj.src = '';
+        onChanged();
+      });
+    }
+    const modeSel = wrap.querySelector('.sel-aud-mode');
+    const countInp = wrap.querySelector('.inp-aud-count');
+    modeSel.addEventListener('change', () => {
+      audioObj.mode = modeSel.value;
+      countInp.style.display = audioObj.mode === 'loop' ? 'none' : '';
+    });
+    countInp.addEventListener('input', () => {
+      audioObj.count = Math.max(1, Math.min(10, Number(countInp.value) || 1));
+    });
+    return wrap;
   }
 
   _renderAdminVehicleList() {
@@ -2916,6 +3140,7 @@ class ArtilleryArenaApp {
     listEl.innerHTML = '';
 
     for (const v of Object.values(this.settings.vehicles || {})) {
+      if (!v.sound) v.sound = { src: '', mode: 'count', count: 1 };
       const row = document.createElement('div');
       row.className = 'admin-vehicle-row';
       row.innerHTML = `
@@ -2926,11 +3151,15 @@ class ArtilleryArenaApp {
           <select data-k="seat">${Object.entries(SEAT_TYPES).map(([k, l]) => `<option value="${k}" ${v.seat === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
           <select data-k="skill">${Object.entries(VEHICLE_SKILLS).map(([k, s]) => `<option value="${k}" ${v.skill === k ? 'selected' : ''}>${s.name}</option>`).join('')}</select>
           <select data-k="ultimate">${Object.entries(ULTIMATES).map(([k, u]) => `<option value="${k}" ${v.ultimate === k ? 'selected' : ''}>${u.name}</option>`).join('')}</select>
-          <select data-k="bulletShape">${Object.entries(BULLET_SHAPES).map(([k, l]) => `<option value="${k}" ${v.bulletShape === k ? 'selected' : ''}>กระสุน: ${l}</option>`).join('')}</select>
-          <label>สี <input type="color" data-k="bulletColor" value="${v.bulletColor || '#fbbf24'}" /></label>
-          <label>หัวX <input type="number" data-k="headX" value="${v.headX ?? 0}" style="width:48px" /></label>
-          <label>หัวY <input type="number" data-k="headY" value="${v.headY ?? -34}" style="width:52px" /></label>
-          <button type="button" class="btn btn-secondary btn-xs btn-upload-vimg">🖼️ รูป</button>
+          <label>เร็ว <input type="number" step="0.1" min="0.5" max="2" data-k="speedMul" value="${v.speedMul ?? 1}" style="width:48px" /></label>
+          <label>DMGคูณ <input type="number" step="0.05" min="0.5" max="2" data-k="damageMul" value="${v.damageMul ?? 1}" style="width:48px" /></label>
+          <label>เกราะ% <input type="number" min="0" max="50" data-k="armorPct" value="${v.armorPct ?? 0}" style="width:46px" /></label>
+          <label>หัวX <input type="number" data-k="headX" value="${v.headX ?? 0}" style="width:46px" /></label>
+          <label>หัวY <input type="number" data-k="headY" value="${v.headY ?? -34}" style="width:48px" /></label>
+          <label>ปืนX <input type="number" data-k="turretX" value="${v.turretX ?? 4}" style="width:46px" /></label>
+          <label>ปืนY <input type="number" data-k="turretY" value="${v.turretY ?? -20}" style="width:48px" /></label>
+          <button type="button" class="btn btn-secondary btn-xs btn-upload-vimg">🚗 ตัวรถ (.gif)</button>
+          <button type="button" class="btn btn-secondary btn-xs btn-upload-timg">🔫 ตัวปืน (.gif)</button>
           ${!v.builtin ? '<button type="button" class="btn btn-danger btn-xs btn-del-v">🗑️</button>' : ''}
         </div>
       `;
@@ -2949,6 +3178,14 @@ class ArtilleryArenaApp {
         this.editingVehicleTargetId = v.id;
         document.getElementById('input-admin-vehicle-img').click();
       });
+      row.querySelector('.btn-upload-timg').addEventListener('click', () => {
+        this.editingVehicleTargetId = v.id;
+        document.getElementById('input-admin-turret-img').click();
+      });
+
+      row.querySelector('.admin-vehicle-fields').appendChild(
+        this._buildAudioWidget('เสียงรถ', v.sound, () => this._renderAdminVehicleList())
+      );
 
       const delBtn = row.querySelector('.btn-del-v');
       if (delBtn) {
@@ -2958,6 +3195,91 @@ class ArtilleryArenaApp {
         });
       }
       listEl.appendChild(row);
+    }
+  }
+
+  _renderAdminBulletList() {
+    const listEl = document.getElementById('admin-bullet-list');
+    if (!listEl) return;
+    listEl.innerHTML = '';
+    const bullets = Object.values(this.settings.customBullets || {});
+    if (bullets.length === 0) {
+      listEl.innerHTML = '<div style="font-size:0.76rem;color:#94a3b8;padding:4px;">ยังไม่มีกระสุนเพิ่มเอง — กด "➕ เพิ่มกระสุนใหม่" เพื่ออัปโหลดรูป/.gif ตั้งค่า Split/Area และเสียง</div>';
+      return;
+    }
+
+    for (const b of bullets) {
+      if (!b.sound) b.sound = { src: '', mode: 'count', count: 1 };
+      const row = document.createElement('div');
+      row.className = 'admin-vehicle-row';
+      row.innerHTML = `
+        <div class="bullet-preview-thumb">${b.image ? `<img src="${b.image}" alt="" />` : b.icon || '🎇'}</div>
+        <div class="admin-vehicle-fields">
+          <input type="text" data-k="name" value="${this._esc(b.name)}" style="width:92px" placeholder="ชื่อกระสุน" />
+          <select data-k="shape">${Object.entries(BULLET_SHAPES).map(([k, l]) => `<option value="${k}" ${b.shape === k ? 'selected' : ''}>${l}</option>`).join('')}</select>
+          <label>DMG <input type="number" min="5" max="150" data-k="damage" value="${b.damage ?? 32}" style="width:48px" /></label>
+          <label>รัศมี <input type="number" min="15" max="120" data-k="radius" value="${b.radius ?? 56}" style="width:48px" /></label>
+          <label>วงกว้าง(x) <input type="number" step="0.1" min="0.5" max="2.5" data-k="areaMul" value="${b.areaMul ?? 1}" style="width:48px" /></label>
+          <label>แตกกระจาย <input type="number" min="0" max="9" data-k="splitCount" value="${b.splitCount ?? 0}" style="width:44px" title="0 = ไม่แตก, 3/5/7 = แตกกลางอากาศ" /></label>
+          <label>สี <input type="color" data-k="color" value="${b.color || '#f43f5e'}" /></label>
+          <button type="button" class="btn btn-secondary btn-xs btn-upload-bimg">🖼️ รูป/.gif</button>
+          <button type="button" class="btn btn-danger btn-xs btn-del-b">🗑️</button>
+        </div>
+      `;
+
+      row.querySelectorAll('[data-k]').forEach((inp) => {
+        inp.addEventListener('input', () => {
+          const k = inp.dataset.k;
+          b[k] = inp.type === 'number' ? Number(inp.value) : inp.value;
+        });
+      });
+
+      row.querySelector('.btn-upload-bimg').addEventListener('click', () => {
+        this.editingBulletTargetId = b.id;
+        document.getElementById('input-admin-bullet-img').click();
+      });
+      row.querySelector('.btn-del-b').addEventListener('click', () => {
+        delete this.settings.customBullets[b.id];
+        this._renderAdminBulletList();
+      });
+
+      row.querySelector('.admin-vehicle-fields').appendChild(
+        this._buildAudioWidget('เสียงกระสุน', b.sound, () => this._renderAdminBulletList())
+      );
+
+      listEl.appendChild(row);
+    }
+  }
+
+  _renderAdminAudioSettings() {
+    const missEl = document.getElementById('admin-miss-audio');
+    if (missEl) {
+      missEl.innerHTML = '';
+      if (!this.settings.missSound) this.settings.missSound = { src: '', mode: 'count', count: 1 };
+      missEl.appendChild(
+        this._buildAudioWidget('💨 เสียงเมื่อยิงพลาด (Miss)', this.settings.missSound, () => this._renderAdminAudioSettings())
+      );
+    }
+
+    const stageList = document.getElementById('admin-stage-audio-list');
+    if (!stageList) return;
+    stageList.innerHTML = '';
+    if (!this.settings.stageAudio) this.settings.stageAudio = {};
+
+    for (const st of FANTASY_STAGES) {
+      if (!this.settings.stageAudio[st.id]) {
+        this.settings.stageAudio[st.id] = {
+          intro: { src: '', mode: 'count', count: 1 },
+          bgm: { src: '', mode: 'loop', count: 1 },
+        };
+      }
+      const sa = this.settings.stageAudio[st.id];
+      const row = document.createElement('div');
+      row.className = 'admin-audio-row';
+      row.innerHTML = `<span style="min-width:165px;"><strong>${st.icon} ${this._esc(st.name)}</strong></span>`;
+      row.appendChild(this._buildAudioWidget('ก่อนเข้าฉาก', sa.intro, () => this._renderAdminAudioSettings()));
+      row.appendChild(this._buildAudioWidget('ในฉาก', sa.bgm, () => this._renderAdminAudioSettings()));
+      stageList.appendChild(row);
     }
   }
 

@@ -24,7 +24,7 @@ import {
   orderByChild,
   limitToLast,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { DEFAULT_VEHICLES, DEFAULT_CUSTOM_VEHICLE } from './physics-weapons.js?v=step5';
+import { DEFAULT_VEHICLES, DEFAULT_CUSTOM_VEHICLE } from './physics-weapons.js?v=step7';
 
 /**
  * ----------------------------------------------------------------------------
@@ -78,6 +78,15 @@ export const DEFAULT_GAME_SETTINGS = {
 
   // ยานพาหนะ (แก้ไขยานเดิม + สร้างยานใหม่ได้)
   vehicles: DEFAULT_VEHICLES,
+
+  // กระสุนที่ Admin สร้างเพิ่มเอง (รองรับ .gif + Split/Scatter + Area/Splash + เสียง)
+  customBullets: {},
+
+  // เสียงเอฟเฟกต์เมื่อยิงพลาด
+  missSound: { src: '', mode: 'count', count: 1 },
+
+  // เสียงประจำฉาก { [stageId]: { intro: { src, mode, count }, bgm: { src, mode, count } } }
+  stageAudio: {},
 };
 
 /**
@@ -104,6 +113,9 @@ export function mergeSettings(remote) {
     dropRates: { ...d.dropRates, ...(r.dropRates || {}) },
     crateImages: { ...(r.crateImages || {}) },
     customCrates: { ...(r.customCrates || {}) },
+    customBullets: { ...(r.customBullets || {}) },
+    missSound: { ...d.missSound, ...(r.missSound || {}) },
+    stageAudio: { ...(r.stageAudio || {}) },
     vehicles,
   };
 }
