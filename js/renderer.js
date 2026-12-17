@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ============================================================================
  * js/renderer.js
  * วาดฉาก HTML5 Canvas 2D ทั้งหมด:
@@ -370,17 +370,6 @@ export class GameRenderer {
     }
     ctx.restore();
 
-    // หมอกหนาทึบ (Dense Fog) ตามฤดูกาล
-    if (season?.fog || season?.id === 'fog') {
-      ctx.save();
-      const fogGrad = ctx.createLinearGradient(0, 120, 0, WORLD_HEIGHT);
-      fogGrad.addColorStop(0, 'rgba(226, 232, 240, 0.14)');
-      fogGrad.addColorStop(0.5, 'rgba(203, 213, 225, 0.38)');
-      fogGrad.addColorStop(1, 'rgba(148, 163, 184, 0.52)');
-      ctx.fillStyle = fogGrad;
-      ctx.fillRect(-400, 0, WORLD_WIDTH + 800, WORLD_HEIGHT);
-      ctx.restore();
-    }
   }
 
   _drawWeatherOverlay(ctx, stage, wind, timeSec, season) {
@@ -537,17 +526,6 @@ export class GameRenderer {
     }
     ctx.restore();
 
-    // หมอกหนาทึบ (Dense Fog) ตามฤดูกาล
-    if (season?.fog || season?.id === 'fog') {
-      ctx.save();
-      const fogGrad = ctx.createLinearGradient(0, 120, 0, WORLD_HEIGHT);
-      fogGrad.addColorStop(0, 'rgba(226, 232, 240, 0.14)');
-      fogGrad.addColorStop(0.5, 'rgba(203, 213, 225, 0.38)');
-      fogGrad.addColorStop(1, 'rgba(148, 163, 184, 0.52)');
-      ctx.fillStyle = fogGrad;
-      ctx.fillRect(-400, 0, WORLD_WIDTH + 800, WORLD_HEIGHT);
-      ctx.restore();
-    }
   }
 
   _drawRadarSweep(ctx, player, crates, timeSec) {
@@ -569,17 +547,6 @@ export class GameRenderer {
     }
     ctx.restore();
 
-    // หมอกหนาทึบ (Dense Fog) ตามฤดูกาล
-    if (season?.fog || season?.id === 'fog') {
-      ctx.save();
-      const fogGrad = ctx.createLinearGradient(0, 120, 0, WORLD_HEIGHT);
-      fogGrad.addColorStop(0, 'rgba(226, 232, 240, 0.14)');
-      fogGrad.addColorStop(0.5, 'rgba(203, 213, 225, 0.38)');
-      fogGrad.addColorStop(1, 'rgba(148, 163, 184, 0.52)');
-      ctx.fillStyle = fogGrad;
-      ctx.fillRect(-400, 0, WORLD_WIDTH + 800, WORLD_HEIGHT);
-      ctx.restore();
-    }
   }
 
   _drawAimGuide(ctx, player, weaponId, chargePower, ultArmed) {
@@ -619,17 +586,6 @@ export class GameRenderer {
     ctx.fill();
     ctx.restore();
 
-    // หมอกหนาทึบ (Dense Fog) ตามฤดูกาล
-    if (season?.fog || season?.id === 'fog') {
-      ctx.save();
-      const fogGrad = ctx.createLinearGradient(0, 120, 0, WORLD_HEIGHT);
-      fogGrad.addColorStop(0, 'rgba(226, 232, 240, 0.14)');
-      fogGrad.addColorStop(0.5, 'rgba(203, 213, 225, 0.38)');
-      fogGrad.addColorStop(1, 'rgba(148, 163, 184, 0.52)');
-      ctx.fillStyle = fogGrad;
-      ctx.fillRect(-400, 0, WORLD_WIDTH + 800, WORLD_HEIGHT);
-      ctx.restore();
-    }
   }
 
   // ==========================================================================
@@ -803,17 +759,6 @@ export class GameRenderer {
     }
     ctx.restore();
 
-    // หมอกหนาทึบ (Dense Fog) ตามฤดูกาล
-    if (season?.fog || season?.id === 'fog') {
-      ctx.save();
-      const fogGrad = ctx.createLinearGradient(0, 120, 0, WORLD_HEIGHT);
-      fogGrad.addColorStop(0, 'rgba(226, 232, 240, 0.14)');
-      fogGrad.addColorStop(0.5, 'rgba(203, 213, 225, 0.38)');
-      fogGrad.addColorStop(1, 'rgba(148, 163, 184, 0.52)');
-      ctx.fillStyle = fogGrad;
-      ctx.fillRect(-400, 0, WORLD_WIDTH + 800, WORLD_HEIGHT);
-      ctx.restore();
-    }
   }
 
   /** เอฟเฟกต์สกิลประจำยาน (พิกัดหันขวา, อยู่ระดับตัวถังเท่านั้น) */
@@ -900,18 +845,6 @@ export class GameRenderer {
       ctx.fill();
     }
     ctx.restore();
-
-    // หมอกหนาทึบ (Dense Fog) ตามฤดูกาล
-    if (season?.fog || season?.id === 'fog') {
-      ctx.save();
-      const fogGrad = ctx.createLinearGradient(0, 120, 0, WORLD_HEIGHT);
-      fogGrad.addColorStop(0, 'rgba(226, 232, 240, 0.14)');
-      fogGrad.addColorStop(0.5, 'rgba(203, 213, 225, 0.38)');
-      fogGrad.addColorStop(1, 'rgba(148, 163, 184, 0.52)');
-      ctx.fillStyle = fogGrad;
-      ctx.fillRect(-400, 0, WORLD_WIDTH + 800, WORLD_HEIGHT);
-      ctx.restore();
-    }
   }
 
   /**
@@ -1071,17 +1004,6 @@ export class GameRenderer {
     }
     ctx.restore();
 
-    // หมอกหนาทึบ (Dense Fog) ตามฤดูกาล
-    if (season?.fog || season?.id === 'fog') {
-      ctx.save();
-      const fogGrad = ctx.createLinearGradient(0, 120, 0, WORLD_HEIGHT);
-      fogGrad.addColorStop(0, 'rgba(226, 232, 240, 0.14)');
-      fogGrad.addColorStop(0.5, 'rgba(203, 213, 225, 0.38)');
-      fogGrad.addColorStop(1, 'rgba(148, 163, 184, 0.52)');
-      ctx.fillStyle = fogGrad;
-      ctx.fillRect(-400, 0, WORLD_WIDTH + 800, WORLD_HEIGHT);
-      ctx.restore();
-    }
   }
 
   /**
@@ -1387,17 +1309,6 @@ export class GameRenderer {
     }
     ctx.restore();
 
-    // หมอกหนาทึบ (Dense Fog) ตามฤดูกาล
-    if (season?.fog || season?.id === 'fog') {
-      ctx.save();
-      const fogGrad = ctx.createLinearGradient(0, 120, 0, WORLD_HEIGHT);
-      fogGrad.addColorStop(0, 'rgba(226, 232, 240, 0.14)');
-      fogGrad.addColorStop(0.5, 'rgba(203, 213, 225, 0.38)');
-      fogGrad.addColorStop(1, 'rgba(148, 163, 184, 0.52)');
-      ctx.fillStyle = fogGrad;
-      ctx.fillRect(-400, 0, WORLD_WIDTH + 800, WORLD_HEIGHT);
-      ctx.restore();
-    }
   }
 
   _drawLaserBeam(ctx, beam) {
@@ -1423,17 +1334,6 @@ export class GameRenderer {
     ctx.stroke();
     ctx.restore();
 
-    // หมอกหนาทึบ (Dense Fog) ตามฤดูกาล
-    if (season?.fog || season?.id === 'fog') {
-      ctx.save();
-      const fogGrad = ctx.createLinearGradient(0, 120, 0, WORLD_HEIGHT);
-      fogGrad.addColorStop(0, 'rgba(226, 232, 240, 0.14)');
-      fogGrad.addColorStop(0.5, 'rgba(203, 213, 225, 0.38)');
-      fogGrad.addColorStop(1, 'rgba(148, 163, 184, 0.52)');
-      ctx.fillStyle = fogGrad;
-      ctx.fillRect(-400, 0, WORLD_WIDTH + 800, WORLD_HEIGHT);
-      ctx.restore();
-    }
   }
 
   _drawExplosion(ctx, exp) {
@@ -1528,17 +1428,6 @@ export class GameRenderer {
     ctx.fillText(cut.name, ax + r + 24, cy + bandH * 0.3);
     ctx.restore();
 
-    // หมอกหนาทึบ (Dense Fog) ตามฤดูกาล
-    if (season?.fog || season?.id === 'fog') {
-      ctx.save();
-      const fogGrad = ctx.createLinearGradient(0, 120, 0, WORLD_HEIGHT);
-      fogGrad.addColorStop(0, 'rgba(226, 232, 240, 0.14)');
-      fogGrad.addColorStop(0.5, 'rgba(203, 213, 225, 0.38)');
-      fogGrad.addColorStop(1, 'rgba(148, 163, 184, 0.52)');
-      ctx.fillStyle = fogGrad;
-      ctx.fillRect(-400, 0, WORLD_WIDTH + 800, WORLD_HEIGHT);
-      ctx.restore();
-    }
   }
 
   // ==========================================================================
@@ -1574,17 +1463,6 @@ export class GameRenderer {
     }
     ctx.restore();
 
-    // หมอกหนาทึบ (Dense Fog) ตามฤดูกาล
-    if (season?.fog || season?.id === 'fog') {
-      ctx.save();
-      const fogGrad = ctx.createLinearGradient(0, 120, 0, WORLD_HEIGHT);
-      fogGrad.addColorStop(0, 'rgba(226, 232, 240, 0.14)');
-      fogGrad.addColorStop(0.5, 'rgba(203, 213, 225, 0.38)');
-      fogGrad.addColorStop(1, 'rgba(148, 163, 184, 0.52)');
-      ctx.fillStyle = fogGrad;
-      ctx.fillRect(-400, 0, WORLD_WIDTH + 800, WORLD_HEIGHT);
-      ctx.restore();
-    }
   }
 
   /**
@@ -1606,16 +1484,5 @@ export class GameRenderer {
     this.drawHead(ctx, { vdef, head, avatar, team: teamColors, artifacts, timeSec });
     ctx.restore();
 
-    // หมอกหนาทึบ (Dense Fog) ตามฤดูกาล
-    if (season?.fog || season?.id === 'fog') {
-      ctx.save();
-      const fogGrad = ctx.createLinearGradient(0, 120, 0, WORLD_HEIGHT);
-      fogGrad.addColorStop(0, 'rgba(226, 232, 240, 0.14)');
-      fogGrad.addColorStop(0.5, 'rgba(203, 213, 225, 0.38)');
-      fogGrad.addColorStop(1, 'rgba(148, 163, 184, 0.52)');
-      ctx.fillStyle = fogGrad;
-      ctx.fillRect(-400, 0, WORLD_WIDTH + 800, WORLD_HEIGHT);
-      ctx.restore();
-    }
   }
 }

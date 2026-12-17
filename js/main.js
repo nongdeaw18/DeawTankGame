@@ -2115,6 +2115,7 @@ class ArtilleryArenaApp {
     }
     const keyMoveAxis = (this.input.moveRight ? 1 : 0) - (this.input.moveLeft ? 1 : 0);
     const moveAxis = joyMoveAxis !== 0 ? joyMoveAxis : keyMoveAxis;
+    let poseChanged = false;
 
     if (moveAxis !== 0 && (active.net > 0 || isFrozen)) {
       active.facing = moveAxis > 0 ? 1 : -1;
