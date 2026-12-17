@@ -611,27 +611,7 @@ class ArtilleryArenaApp {
       this.avatarMgr.openUpload();
     });
 
-    document.getElementById('select-lobby-stage')?.addEventListener('change', (e) => {
-      this.selectedStageId = e.target.value;
-    });
-    document.getElementById('btn-lobby-random-stage')?.addEventListener('click', () => {
-      this.sound.playClick();
-      const st = createRandomCustomStage();
-      if (!this.settings.customStages) this.settings.customStages = {};
-      this.settings.customStages[st.id] = st;
-      this.selectedStageId = st.id;
-      this.selectedSeasonId = st.defaultSeason;
-      this._populateLobbyPickers();
-      this._renderAdminStageList();
-      this.showToast(`🎲 สุ่มสร้างด่านใหม่: ${st.icon} ${st.name}!`, 'success');
-    });
-    document.getElementById('select-lobby-season')?.addEventListener('change', (e) => {
-      this.selectedSeasonId = e.target.value;
-    });
-    document.getElementById('select-player-effect')?.addEventListener('change', (e) => {
-      this.profile.effectId = e.target.value;
-      localStorage.setItem('artillery_player_effect', this.profile.effectId);
-    });
+    // ตั้งค่าด่าน ฤดูกาล และเอฟเฟกต์จัดการใน Admin Dashboard (สุ่มออโต้ในเกม)
 
     const modeBtns = document.querySelectorAll('.mode-btn');
     modeBtns.forEach((btn) => {
@@ -814,52 +794,51 @@ class ArtilleryArenaApp {
 
   _pickArenaStageAndSeason(seed) {
     const stages = Object.values(this._getAllStages());
+    const chosenStageId = this.settings.selectedStage || 'random';
     let stage = stages[Math.abs(seed | 0) % stages.length] || FANTASY_STAGES[0];
-    if (this.selectedStageId && this.selectedStageId !== 'random') {
-      const found = stages.find((s) => s.id === this.selectedStageId);
+    if (chosenStageId !== 'random') {
+      const found = stages.find((s) => s.id === chosenStageId);
       if (found) stage = found;
     }
 
     const seasonKeys = Object.keys(SEASONS);
-    let seasonId =
-      this.selectedSeasonId && this.selectedSeasonId !== 'random'
-        ? this.selectedSeasonId
+    const chosenSeasonId = this.settings.selectedSeason || 'random';
+    const seasonId =
+      chosenSeasonId !== 'random'
+        ? chosenSeasonId
         : seasonKeys[Math.abs((seed * 7) | 0) % seasonKeys.length];
     const season = SEASONS[seasonId] || SEASONS.normal;
     return { stage, season };
   }
 
   _populateLobbyPickers() {
-    const stSel = document.getElementById('select-lobby-stage');
-    const seSel = document.getElementById('select-lobby-season');
-    const efSel = document.getElementById('select-player-effect');
+    const stSel = document.getElementById('set-admin-stage');
+    const seSel = document.getElementById('set-admin-season');
+    const efSel = document.getElementById('set-admin-default-effect');
 
     if (stSel) {
-      const prev = this.selectedStageId;
       stSel.innerHTML =
-        '<option value="random">🗺️ ด่าน: สุ่ม</option>' +
+        '<option value="random">🗺️ สุ่มออโต้ทุกด่าน</option>' +
         Object.values(this._getAllStages())
           .map((s) => `<option value="${s.id}">${s.icon || '🗺️'} ${this._esc(s.name)}</option>`)
           .join('');
-      stSel.value = prev || 'random';
+      stSel.value = this.settings.selectedStage || 'random';
     }
     if (seSel) {
-      const prev = this.selectedSeasonId;
       seSel.innerHTML =
-        '<option value="random">🌤️ ฤดูกาล: สุ่ม (9 แบบ)</option>' +
+        '<option value="random">🌤️ สุ่มออโต้ (9 แบบ)</option>' +
         Object.values(SEASONS)
           .map((s) => `<option value="${s.id}">${s.icon} ${this._esc(s.name)}</option>`)
           .join('');
-      seSel.value = prev || 'random';
+      seSel.value = this.settings.selectedSeason || 'random';
     }
     if (efSel) {
-      const prev = this.profile.effectId;
       efSel.innerHTML =
-        '<option value="">✨ เอฟเฟกต์: ไม่มี</option>' +
+        '<option value="">✨ ไม่มีเอฟเฟกต์</option>' +
         Object.values(this.settings.customEffects || {})
           .map((e) => `<option value="${e.id}">${e.icon || '✨'} ${this._esc(e.name)}</option>`)
           .join('');
-      efSel.value = prev || '';
+      efSel.value = this.settings.defaultEffectId || '';
     }
   }
 
@@ -868,7 +847,7 @@ class ArtilleryArenaApp {
       profileKey: this.mp.profileKey,
       name: this.profile.name,
       vehicleId: this.profile.vehicleId,
-      effectId: this.profile.effectId || '',
+      effectId: this.settings.defaultEffectId || this.profile.effectId || '',
       avatar: this.profile.avatar,
       art: getEquippedArtifacts(this.accountProfile),
     };
@@ -3422,6 +3401,9 @@ class ArtilleryArenaApp {
         gravity: Number(document.getElementById('set-gravity').value) || 320,
         maxWind: Number(document.getElementById('set-max-wind').value) || 70,
         overchargeHoldMs: Number(document.getElementById('set-overcharge-ms').value) || 1200,
+        selectedStage: document.getElementById('set-admin-stage')?.value || 'random',
+        selectedSeason: document.getElementById('set-admin-season')?.value || 'random',
+        defaultEffectId: document.getElementById('set-admin-default-effect')?.value || '',
         suddenDeath: {
           ...this.settings.suddenDeath,
           enabled: document.getElementById('set-sd-enabled').checked,

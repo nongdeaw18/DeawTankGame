@@ -78,18 +78,6 @@
               <button id="btn-open-online" class="btn btn-success btn-sm" type="button">🌐 เล่นออนไลน์</button>
               <input id="input-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" hidden />
             </div>
-            <div class="lobby-quick-selects">
-              <select id="select-lobby-stage" class="mini-select" title="เลือกด่านหรือสุ่ม">
-                <option value="random">🗺️ ด่าน: สุ่ม</option>
-              </select>
-              <button id="btn-lobby-random-stage" class="btn btn-secondary btn-xs" type="button" title="สุ่มสร้างด่านใหม่">🎲 สุ่มสร้างด่าน</button>
-              <select id="select-lobby-season" class="mini-select" title="เลือกฤดูกาลทั้ง 9 แบบหรือสุ่ม">
-                <option value="random">🌤️ ฤดูกาล: สุ่ม</option>
-              </select>
-              <select id="select-player-effect" class="mini-select" title="เลือกเอฟเฟกต์ติดตัวละคร">
-                <option value="">✨ เอฟเฟกต์: ไม่มี</option>
-              </select>
-            </div>
             <div id="lobby-equipped-summary" class="equipped-summary"></div>
           </div>
         </div>
@@ -503,6 +491,16 @@
                 <button id="btn-admin-add-stage" class="btn btn-primary btn-xs" type="button">➕ เพิ่มด่านใหม่</button>
               </div>
             </div>
+            <div class="admin-grid" style="margin-bottom:8px;">
+              <div class="form-row">
+                <label for="set-admin-stage">ด่านที่ใช้เล่น</label>
+                <select id="set-admin-stage" class="mini-select"><option value="random">🗺️ สุ่มออโต้ทุกด่าน</option></select>
+              </div>
+              <div class="form-row">
+                <label for="set-admin-season">ฤดูกาล (9 แบบ)</label>
+                <select id="set-admin-season" class="mini-select"><option value="random">🌤️ สุ่มออโต้ (9 แบบ)</option></select>
+              </div>
+            </div>
             <div id="admin-stage-list" class="admin-vehicle-list"></div>
             <input id="input-admin-stage-bg" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
             <input id="input-admin-stage-ground" type="file" accept="image/png,image/jpeg,image/webp" hidden />
@@ -514,6 +512,10 @@
             <div class="admin-section-head">
               <h4>✨ เอฟเฟกต์ (.gif • หน้า/หลัง • X/Y • สเตตัส) &amp; ฟังก์ชัน Gunbound</h4>
               <button id="btn-admin-add-effect" class="btn btn-primary btn-xs" type="button">➕ เพิ่มเอฟเฟกต์ใหม่</button>
+            </div>
+            <div class="form-row" style="margin-bottom:8px;">
+              <label for="set-admin-default-effect">เอฟเฟกต์ที่เปิดใช้งาน</label>
+              <select id="set-admin-default-effect" class="mini-select"><option value="">✨ ไม่มีเอฟเฟกต์</option></select>
             </div>
             <div id="admin-effect-list" class="admin-vehicle-list"></div>
             <input id="input-admin-effect-img" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
