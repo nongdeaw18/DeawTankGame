@@ -11,13 +11,13 @@
  * ============================================================================
  */
 
-import { DEFAULT_GAME_SETTINGS } from './firebase-config.js?v=step4';
+import { DEFAULT_GAME_SETTINGS } from './firebase-config.js?v=step5';
 import {
   AvatarUploadManager,
   createDefaultAvatar,
   estimateBase64KB,
   fileToResizedDataUrl,
-} from './avatar-camera.js?v=step4';
+} from './avatar-camera.js?v=step5';
 import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
@@ -51,9 +51,9 @@ import {
   describeArtifact,
   isSuddenDeath,
   getWaterLevel,
-} from './physics-weapons.js?v=step4';
-import { GameRenderer } from './renderer.js?v=step4';
-import { MultiplayerService, getEquippedArtifacts } from './multiplayer.js?v=step4';
+} from './physics-weapons.js?v=step5';
+import { GameRenderer } from './renderer.js?v=step5';
+import { MultiplayerService, getEquippedArtifacts } from './multiplayer.js?v=step5';
 
 const ADMIN_PIN = '12345';
 
@@ -326,35 +326,70 @@ class ArtilleryArenaApp {
 
   /**
    * เมื่อเอียงจอเป็นแนวนอนบนมือถือ ให้บังคับเข้าโหมดเต็มจอ (Fullscreen) อัตโนมัติ
-   * (เบราว์เซอร์มือถือบางตัวต้องรอการแตะหน้าจอ 1 ครั้ง จึงผูกทั้ง orientationchange และ pointerdown)
+   * พร้อมปุ่มกดเต็มจอสำรองเผื่อเบราว์เซอร์บางเครื่องบล็อกการเปิดอัตโนมัติ
    */
   _installLandscapeFullscreen() {
     const isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
     const isLandscape = () => window.innerWidth > window.innerHeight;
+    const lobbyFsBtn = document.getElementById('btn-lobby-fullscreen');
+    const gameFsBtn = document.getElementById('btn-game-fullscreen');
 
-    const tryEnterFullscreen = () => {
-      if (!isMobile || !isLandscape()) return;
+    const isFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+
+    const syncFsButtons = () => {
+      const active = isFs();
+      if (lobbyFsBtn) lobbyFsBtn.textContent = active ? '🗗 ออกเต็มจอ' : '⛶ เต็มจอ';
+      if (gameFsBtn) {
+        gameFsBtn.textContent = active ? '🗗' : '⛶';
+        gameFsBtn.classList.toggle('needs-fs', !active);
+      }
+      setTimeout(() => this.renderer.resize(), 80);
+    };
+
+    const enterFullscreen = (manual = false) => {
       const el = document.documentElement;
-      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-      if (!fsEl) {
-        const req = el.requestFullscreen || el.webkitRequestFullscreen;
-        if (req) {
-          Promise.resolve(req.call(el))
-            .then(() => {
-              if (screen.orientation && screen.orientation.lock) {
-                screen.orientation.lock('landscape').catch(() => {});
-              }
-            })
-            .catch(() => {});
-        }
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!req) {
+        if (manual) this.showToast('เบราว์เซอร์นี้ไม่รองรับโหมดเต็มจอ แนะนำเปิดผ่าน Chrome/Safari', 'warn');
+        return;
+      }
+      Promise.resolve(req.call(el))
+        .then(() => {
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+          syncFsButtons();
+        })
+        .catch(() => {
+          if (manual) this.showToast('ไม่สามารถเปิดเต็มจอได้ ลองเปิดลิงก์ใน Chrome', 'warn');
+        });
+    };
+
+    const toggleFullscreen = () => {
+      this.sound.playClick();
+      if (isFs()) {
+        const exit = document.exitFullscreen || document.webkitExitFullscreen;
+        if (exit) Promise.resolve(exit.call(document)).then(syncFsButtons).catch(() => {});
+      } else {
+        enterFullscreen(true);
       }
     };
 
-    window.addEventListener('orientationchange', () => setTimeout(tryEnterFullscreen, 120));
+    if (lobbyFsBtn) lobbyFsBtn.addEventListener('click', toggleFullscreen);
+    if (gameFsBtn) gameFsBtn.addEventListener('click', toggleFullscreen);
+
+    const tryAutoFs = () => {
+      if (isMobile && isLandscape() && !isFs()) enterFullscreen(false);
+    };
+
+    document.addEventListener('fullscreenchange', syncFsButtons);
+    document.addEventListener('webkitfullscreenchange', syncFsButtons);
+    window.addEventListener('orientationchange', () => setTimeout(tryAutoFs, 120));
     if (screen.orientation && screen.orientation.addEventListener) {
-      screen.orientation.addEventListener('change', () => setTimeout(tryEnterFullscreen, 120));
+      screen.orientation.addEventListener('change', () => setTimeout(tryAutoFs, 120));
     }
-    document.addEventListener('pointerdown', tryEnterFullscreen, { passive: true });
+    document.addEventListener('pointerdown', tryAutoFs, { passive: true });
+    syncFsButtons();
   }
 
   _createEmptyGameState() {

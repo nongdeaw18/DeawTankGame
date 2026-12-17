@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>ครูเดียวรถถังเดือด — Artillery Arena Online</title>
   <!-- ใช้ Relative Path เท่านั้นเพื่อให้ทำงานบน GitHub Pages ได้สมบูรณ์ -->
-  <link rel="stylesheet" href="./css/style.css?v=step4" />
+  <link rel="stylesheet" href="./css/style.css?v=step5" />
 </head>
 <body>
   <!-- =====================================================================
@@ -49,6 +49,7 @@
         <span class="coin-pill" id="lobby-coins-pill" title="เหรียญของคุณ">🪙 <strong id="lobby-coins">150</strong></span>
         <button id="btn-open-shop" class="btn btn-accent btn-sm" type="button">🛒 ร้านค้า</button>
         <button id="btn-vfx-toggle" class="btn btn-secondary btn-sm" type="button" title="เปิด/ปิดเอฟเฟกต์ความละเอียดสูง">✨ VFX</button>
+        <button id="btn-lobby-fullscreen" class="btn btn-primary btn-sm" type="button" title="เปิดเต็มจอ">⛶ เต็มจอ</button>
         <button id="btn-sound-toggle" class="btn btn-icon" type="button" title="เปิด/ปิดเสียง">🔊</button>
         <button id="btn-open-leaderboard" class="btn btn-secondary btn-sm hide-mobile-landscape" type="button">🏆 อันดับ</button>
         <button id="btn-open-admin" class="btn btn-secondary btn-sm" type="button">⚙️ Admin</button>
@@ -149,6 +150,7 @@
       </div>
 
       <div class="hud-top-buttons">
+        <button id="btn-game-fullscreen" class="btn-hud-icon btn-hud-fs" type="button" title="เต็มจอ">⛶</button>
         <button id="btn-game-sound" class="btn-hud-icon" type="button" title="เสียง">🔊</button>
         <button id="btn-game-vfx" class="btn-hud-icon" type="button" title="High VFX">✨</button>
         <button id="btn-game-settings" class="btn-hud-icon" type="button" title="ตั้งค่า Admin">⚙️</button>
@@ -492,6 +494,6 @@
   </div>
 
   <!-- โหลดโมดูลหลักแบบ ES Modules ด้วย Relative Path -->
-  <script type="module" src="./js/main.js?v=step4"></script>
+  <script type="module" src="./js/main.js?v=step5"></script>
 </body>
 </html>

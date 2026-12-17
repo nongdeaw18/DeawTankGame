@@ -729,15 +729,15 @@ body {
 
 .hud-team {
   flex: 1;
-  max-width: 310px;
-  background: rgba(15, 23, 42, 0.82);
+  max-width: 230px;
+  background: rgba(15, 23, 42, 0.58);
   border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
-  padding: 6px 8px;
-  backdrop-filter: blur(8px);
+  border-radius: 10px;
+  padding: 4px 7px;
+  backdrop-filter: blur(6px);
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .hud-team-info {
@@ -747,14 +747,14 @@ body {
 
 .hud-portrait-box {
   position: relative;
-  width: 58px;
-  height: 58px;
-  border-radius: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
   overflow: hidden;
   flex-shrink: 0;
   background: #0f172a;
-  border: 2.5px solid var(--alpha);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+  border: 2px solid var(--alpha);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
 }
 
 .hud-portrait-box.beta {
@@ -1798,10 +1798,17 @@ body {
   gap: 4px;
 }
 
+.btn-hud-fs.needs-fs {
+  border-color: var(--accent);
+  color: #fde047;
+  background: rgba(245, 158, 11, 0.22);
+  animation: pulseUrgent 0.9s infinite alternate;
+}
+
 /* ==========================================================================
-   COMPACT MOBILE LANDSCAPE TUNING (เช่น มือถือแนวนอนสูง 360px - 430px)
+   COMPACT MOBILE LANDSCAPE TUNING (เช่น มือถือแนวนอนสูง 300px - 500px)
    ========================================================================== */
-@media (max-height: 480px) {
+@media (max-height: 500px) {
   #screen-lobby { padding: 6px 10px; gap: 6px; overflow: hidden; }
   .lobby-header { gap: 6px; flex-wrap: nowrap; }
   .brand-logo { width: 30px; height: 30px; font-size: 1rem; border-radius: 8px; }
@@ -1828,17 +1835,47 @@ body {
   .vehicle-tag { font-size: 0.58rem; }
   .stage-random-note { display: none; }
   .keyboard-hint { display: none; }
-  .left-cluster { width: auto; padding: 6px 8px; gap: 8px; }
-  .virtual-joystick { width: 92px; height: 92px; }
-  .joystick-knob { width: 38px; height: 38px; margin-left: -19px; margin-top: -19px; }
-  .hud-portrait-box { width: 46px; height: 46px; }
-  .weapon-btn { width: 42px; height: 38px; }
-  .fire-btn { width: 72px; height: 72px; }
-  .fire-btn-inner { width: 62px; height: 62px; }
-  .fire-btn-main { font-size: 0.95rem; }
-  .toast-container { bottom: 112px; }
-  .hud-active-buffs { bottom: 108px; }
-  .game-top-hud { padding: 5px 8px; }
-  .hud-team { padding: 4px 8px; }
+
+  /* ย่อเมนูในเกมให้เล็กกระชับ เพื่อเปิดพื้นที่มองเห็นตัวละครและด่านได้กว้างที่สุด */
+  .game-top-hud { padding: 3px 6px; gap: 4px; }
+  .hud-team { max-width: 175px; padding: 3px 5px; gap: 5px; border-radius: 8px; }
+  .hud-portrait-box { width: 32px; height: 32px; border-radius: 7px; border-width: 1.5px; }
+  .team-header { font-size: 0.62rem; margin-bottom: 2px; }
+  .player-badge { font-size: 0.62rem; padding: 0 4px; max-width: 82px; }
+  .hp-bar-track { height: 5px; }
   .team-roster-mini { display: none; }
+  .btn-hud-icon { width: 26px; height: 26px; font-size: 0.78rem; border-radius: 7px; }
+
+  .game-bottom-controls { padding: 4px 6px max(4px, env(safe-area-inset-bottom)); gap: 5px; }
+  .control-cluster { padding: 4px 6px; border-radius: 10px; background: rgba(15, 23, 42, 0.65); }
+  .left-cluster { width: auto; gap: 5px; }
+  .joystick-side-info { width: 70px; gap: 3px; }
+  .joystick-readout { font-size: 0.62rem; padding: 2px 5px; }
+  .joystick-readout strong { font-size: 0.72rem; }
+  .btn-joy-mode { font-size: 0.6rem; padding: 3px 4px; }
+  .virtual-joystick { width: 70px; height: 70px; }
+  .joystick-knob { width: 28px; height: 28px; margin-left: -14px; margin-top: -14px; font-size: 0.75rem; }
+
+  .power-center-cluster { padding-bottom: 0; }
+  .hud-bottom-info { padding: 3px 7px; gap: 2px; }
+  .turn-banner { font-size: 0.64rem; }
+  .wind-widget, .timer-widget { font-size: 0.64rem; }
+  .hud-stage-badge { font-size: 0.56rem; padding: 1px 6px; max-width: 210px; }
+
+  .right-cluster { gap: 5px; }
+  .weapon-bar { gap: 3px; }
+  .weapon-btn { width: 34px; height: 30px; border-radius: 7px; }
+  .weapon-btn .w-icon { font-size: 0.85rem; }
+  .weapon-btn .w-name { display: none; }
+  .weapon-btn .w-ammo { font-size: 0.52rem; min-width: 13px; height: 13px; }
+  .ult-btn { height: 20px; font-size: 0.58rem; border-radius: 6px; }
+
+  .fire-btn { width: 60px; height: 60px; }
+  .fire-btn-inner { width: 52px; height: 52px; }
+  .fire-btn-pct { font-size: 0.82rem; }
+  .fire-btn-main { font-size: 0.76rem; }
+  .fire-btn-sub { display: none; }
+
+  .toast-container { bottom: 86px; }
+  .hud-active-buffs { bottom: 84px; }
 }
