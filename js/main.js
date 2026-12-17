@@ -33,6 +33,7 @@ import {
   GUNBOUND_SPECIALS,
   DEFAULT_CUSTOM_EFFECT,
   DEFAULT_CUSTOM_STAGE,
+  createRandomCustomStage,
   LEVEL_CLASSES,
   getLevelFromXp,
   getLevelClass,
@@ -612,6 +613,17 @@ class ArtilleryArenaApp {
 
     document.getElementById('select-lobby-stage')?.addEventListener('change', (e) => {
       this.selectedStageId = e.target.value;
+    });
+    document.getElementById('btn-lobby-random-stage')?.addEventListener('click', () => {
+      this.sound.playClick();
+      const st = createRandomCustomStage();
+      if (!this.settings.customStages) this.settings.customStages = {};
+      this.settings.customStages[st.id] = st;
+      this.selectedStageId = st.id;
+      this.selectedSeasonId = st.defaultSeason;
+      this._populateLobbyPickers();
+      this._renderAdminStageList();
+      this.showToast(`🎲 สุ่มสร้างด่านใหม่: ${st.icon} ${st.name}!`, 'success');
     });
     document.getElementById('select-lobby-season')?.addEventListener('change', (e) => {
       this.selectedSeasonId = e.target.value;
@@ -3311,6 +3323,16 @@ class ArtilleryArenaApp {
     });
 
     // เพิ่ม/อัปโหลดรูปด่าน & พื้นดิน
+    document.getElementById('btn-admin-random-stage')?.addEventListener('click', () => {
+      this.sound.playClick();
+      const st = createRandomCustomStage();
+      if (!this.settings.customStages) this.settings.customStages = {};
+      this.settings.customStages[st.id] = st;
+      this._renderAdminStageList();
+      this._populateLobbyPickers();
+      this.showToast(`🎲 สุ่มสร้างด่าน: ${st.icon} ${st.name}`, 'success');
+    });
+
     document.getElementById('btn-admin-add-stage')?.addEventListener('click', () => {
       const id = 'stage_' + Date.now().toString(36);
       if (!this.settings.customStages) this.settings.customStages = {};

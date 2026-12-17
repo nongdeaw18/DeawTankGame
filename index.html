@@ -82,6 +82,7 @@
               <select id="select-lobby-stage" class="mini-select" title="เลือกด่านหรือสุ่ม">
                 <option value="random">🗺️ ด่าน: สุ่ม</option>
               </select>
+              <button id="btn-lobby-random-stage" class="btn btn-secondary btn-xs" type="button" title="สุ่มสร้างด่านใหม่">🎲 สุ่มสร้างด่าน</button>
               <select id="select-lobby-season" class="mini-select" title="เลือกฤดูกาลทั้ง 9 แบบหรือสุ่ม">
                 <option value="random">🌤️ ฤดูกาล: สุ่ม</option>
               </select>
@@ -129,7 +130,7 @@
         </div>
 
         <div class="stage-random-note">
-          🌍 สุ่มฉากแฟนตาซี <strong>10 ด่าน / ฤดูกาล</strong> ทุกเกม!
+          🌍 สุ่มฉากแฟนตาซี <strong>15+ ด่าน / 9 ฤดูกาล</strong> ทุกเกม!
         </div>
       </section>
     </div>
@@ -497,7 +498,10 @@
           <div class="admin-section">
             <div class="admin-section-head">
               <h4>🗺️ จัดการด่าน, พื้นหลัง (.gif), พื้นดิน &amp; ฤดูกาลทั้ง 9 แบบ</h4>
-              <button id="btn-admin-add-stage" class="btn btn-primary btn-xs" type="button">➕ เพิ่มด่านใหม่</button>
+              <div style="display:flex;gap:6px;">
+                <button id="btn-admin-random-stage" class="btn btn-accent btn-xs" type="button">🎲 สุ่มสร้างด่าน</button>
+                <button id="btn-admin-add-stage" class="btn btn-primary btn-xs" type="button">➕ เพิ่มด่านใหม่</button>
+              </div>
             </div>
             <div id="admin-stage-list" class="admin-vehicle-list"></div>
             <input id="input-admin-stage-bg" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
