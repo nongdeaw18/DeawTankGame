@@ -186,6 +186,45 @@ export class MultiplayerService {
     if (isFirebaseReady) await dbApi.remove(dbApi.ref(db, 'leaderboard'));
   }
 
+  async deletePlayer(playerKey) {
+    if (!playerKey) return;
+    const map = readLocalJSON(LS.leaderboard, {});
+    if (map[playerKey]) {
+      delete map[playerKey];
+      writeLocalJSON(LS.leaderboard, map);
+    }
+    if (playerKey === this.profileKey) {
+      try {
+        localStorage.removeItem(LS.profile);
+      } catch {
+        // ignore
+      }
+      if (this._localProfileCb) {
+        this._localProfileCb(normalizeProfile(null, this.profileKey));
+      }
+    }
+    if (isFirebaseReady) {
+      await dbApi.remove(dbApi.ref(db, `leaderboard/${playerKey}`));
+      await dbApi.remove(dbApi.ref(db, `profiles/${playerKey}`));
+    }
+  }
+
+  async deleteAllPlayers() {
+    try {
+      localStorage.removeItem(LS.leaderboard);
+      localStorage.removeItem(LS.profile);
+    } catch {
+      // ignore
+    }
+    if (this._localProfileCb) {
+      this._localProfileCb(normalizeProfile(null, this.profileKey));
+    }
+    if (isFirebaseReady) {
+      await dbApi.remove(dbApi.ref(db, 'leaderboard'));
+      await dbApi.remove(dbApi.ref(db, 'profiles'));
+    }
+  }
+
   // ==========================================================================
   // 2. LEADERBOARD (/leaderboard)
   // ==========================================================================

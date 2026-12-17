@@ -305,7 +305,7 @@ class ArtilleryArenaApp {
     // โปรไฟล์เหรียญและ Artifact
     this.accountProfile = null;
     this.profile = {
-      name: localStorage.getItem('artillery_player_name') || 'Commander',
+      name: this._generateRandomPlayerName(),
       vehicleId: localStorage.getItem('artillery_player_vehicle') || 'tank',
       effectId: localStorage.getItem('artillery_player_effect') || '',
       avatar: '',
@@ -564,6 +564,7 @@ class ArtilleryArenaApp {
     this.mp.subscribeLeaderboard((list) => {
       this.leaderboardData = list || [];
       this._renderLeaderboardTable();
+      this._renderAdminPlayerList();
     });
 
     this.mp.subscribeProfile((prof) => {
@@ -2865,6 +2866,7 @@ class ArtilleryArenaApp {
       if (list) {
         this.leaderboardData = list;
         this._renderLeaderboardTable();
+        this._renderAdminPlayerList();
       }
     }
   }
@@ -3447,7 +3449,17 @@ class ArtilleryArenaApp {
       await this.mp.resetLeaderboard();
       this.leaderboardData = [];
       this._renderLeaderboardTable();
+      this._renderAdminPlayerList();
       this.showToast('🗑️ รีเซ็ต Leaderboard เรียบร้อยแล้ว', 'warn');
+    });
+
+    document.getElementById('btn-admin-delete-all-players')?.addEventListener('click', async () => {
+      if (!confirm('ยืนยันลบข้อมูลผู้เล่นทั้งหมดออกจากระบบ?')) return;
+      await this.mp.deleteAllPlayers();
+      this.leaderboardData = [];
+      this._renderLeaderboardTable();
+      this._renderAdminPlayerList();
+      this.showToast('🗑️ ลบผู้เล่นทั้งหมดเรียบร้อยแล้ว', 'warn');
     });
   }
 
@@ -3479,6 +3491,7 @@ class ArtilleryArenaApp {
     this._renderAdminHatList();
     this._renderAdminAudioSettings();
     this._renderAdminAllSfxList();
+    this._renderAdminPlayerList();
   }
 
   /** สร้างตัวควบคุมไฟล์เสียง + ระดับเสียง + โหมดวนลูป/จำนวนครั้งที่ใช้ซ้ำได้ทุกที่ใน Admin */
@@ -3864,6 +3877,52 @@ class ArtilleryArenaApp {
       const row = document.createElement('div');
       row.className = 'admin-audio-row';
       row.appendChild(this._buildAudioWidget(label, this.settings.sfx[k], () => this._renderAdminAllSfxList()));
+      el.appendChild(row);
+    }
+  }
+
+  _generateRandomPlayerName() {
+    const prefixes = ['ครูเดียว', 'นักรบสายฟ้า', 'พลปืนเทพ', 'มังกรเหล็ก', 'ราชันย์รถถัง', 'อัศวินไซเบอร์', 'จอมแม่นปืน', 'เสือสมิง'];
+    const num = Math.floor(100 + Math.random() * 900);
+    return `${prefixes[Math.floor(Math.random() * prefixes.length)]}_${num}`;
+  }
+
+  _renderAdminPlayerList() {
+    const el = document.getElementById('admin-player-list');
+    if (!el) return;
+    const list = [...(this.leaderboardData || [])].sort(
+      (a, b) => (b.level || 1) - (a.level || 1) || (b.winCoins || 0) - (a.winCoins || 0) || (b.score || 0) - (a.score || 0)
+    );
+    if (list.length === 0) {
+      el.innerHTML = '<div style="font-size:0.8rem;color:#94a3b8;padding:8px;">ยังไม่มีรายชื่อผู้เล่นในระบบ</div>';
+      return;
+    }
+    el.innerHTML = '';
+    for (const p of list) {
+      const lv = p.level || 1;
+      const cls = getLevelClass(lv);
+      const key = p.key || '';
+      const row = document.createElement('div');
+      row.className = 'admin-vehicle-row';
+      row.innerHTML = `
+        <div class="admin-vehicle-fields" style="flex:1;align-items:center;">
+          <img class="lb-avatar" src="${p.avatar || createDefaultAvatar()}" alt="" />
+          <strong style="min-width:120px;">${this._esc(p.name)}</strong>
+          <span class="level-pill" style="border-color:${cls.color}">Lv.${lv} ${cls.icon}</span>
+          <span style="font-size:0.78rem;color:#fde047;">🪙 ${p.winCoins ?? p.score ?? 0}</span>
+          <span style="font-size:0.75rem;color:#94a3b8;">W:${p.wins || 0} / L:${p.losses || 0}</span>
+          <span class="spacer"></span>
+          <button type="button" class="btn btn-danger btn-xs btn-del-player">🗑️ ลบ</button>
+        </div>
+      `;
+      row.querySelector('.btn-del-player').addEventListener('click', async () => {
+        if (!key) return;
+        await this.mp.deletePlayer(key);
+        this.leaderboardData = this.leaderboardData.filter((item) => item.key !== key);
+        this._renderLeaderboardTable();
+        this._renderAdminPlayerList();
+        this.showToast(`🗑️ ลบผู้เล่น "${p.name}" แล้ว`, 'warn');
+      });
       el.appendChild(row);
     }
   }
