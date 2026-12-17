@@ -65,18 +65,23 @@ export class GameRenderer {
   }
 
   /**
-   * อัปเดตกล้องแพนตามลูกกระสุน (รวมถึงเมื่อลอยเลยขอบบน) -> โฟกัสจุดระเบิด -> กลับมาโฟกัสฉากเต็ม
+   * ตรึงจอไว้ตรงกลางเป็นหลัก และแพนตามเฉพาะกระสุนที่ผู้เล่นหรือบอทยิงออกไปเท่านั้น
+   * (ไม่จับภาพอุกกาบาตหรือเหตุการณ์อื่นนอกเหนือจากกระสุนที่ยิง)
    */
   updateCamera(state, dt) {
     let tx = WORLD_WIDTH / 2;
     let ty = WORLD_HEIGHT / 2;
     let tz = 1.0;
-    let speed = 4.2;
+    let speed = 5.0;
 
-    if (state.projectiles && state.projectiles.length > 0) {
-      const p = state.projectiles[0];
-      tx = Math.max(120, Math.min(WORLD_WIDTH - 120, p.x));
-      ty = Math.min(WORLD_HEIGHT - 150, p.y); // ไม่จำกัดขอบบน เพื่อแพนตามกระสุนที่ลอยสูงเลยจอ
+    // หาเฉพาะกระสุนที่ยิงโดยผู้เล่นหรือบอทในแมตช์ (ไม่รวมอุกกาบาต/สิ่งอื่น)
+    const trackedProj = (state.projectiles || []).find(
+      (p) => p.shooterId && p.shooterId !== 'meteor' && state.players?.some((pl) => pl.id === p.shooterId)
+    );
+
+    if (trackedProj) {
+      tx = Math.max(120, Math.min(WORLD_WIDTH - 120, trackedProj.x));
+      ty = Math.min(WORLD_HEIGHT - 150, trackedProj.y); // แพนตามได้แม้ลอยเลยขอบบน
       tz = 1.24;
       speed = 8.0;
     } else if (state.impactFocus && state.impactFocus.timer > 0) {

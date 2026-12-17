@@ -1619,7 +1619,6 @@ class ArtilleryArenaApp {
       }
 
       this.game.screenShake = isMega ? 1.0 : 0.45;
-      this.game.impactFocus = { x: res.endX, y: res.endY, timer: 0.75 };
       this._settleAllPlayers();
       return;
     }
@@ -1943,7 +1942,9 @@ class ArtilleryArenaApp {
     const shooter = g.players.find((p) => p.id === proj.shooterId);
     const isNet = proj.weaponId === 'net';
 
-    g.impactFocus = { x: proj.x, y: proj.y, timer: 0.9 };
+    if (proj.shooterId && proj.shooterId !== 'meteor' && shooter) {
+      g.impactFocus = { x: proj.x, y: proj.y, timer: 0.85 };
+    }
     this.sound.playExplosion(proj.radius >= 40);
     g.explosions.push({ x: proj.x, y: proj.y, radius: proj.radius, life: 0.35, maxLife: 0.35 });
     this._spawnParticles(proj.x, proj.y, proj.color, isNet ? 10 : 18);
