@@ -44,6 +44,18 @@ export function getTabId() {
  * รหัสโปรไฟล์ถาวรของเครื่อง (เก็บเหรียญ/ไอเทม)
  * ทดสอบหลายบัญชีบนเครื่องเดียวได้ด้วย ?profile=ชื่อ ต่อท้าย URL
  */
+/** แปลงชื่อผู้เล่นให้เป็น Profile Key ที่เหมือนกันทุกเครื่องและปลอดภัยสำหรับ Firebase */
+export function nameToProfileKey(name) {
+  const clean = String(name || 'Commander').trim().toLowerCase();
+  if (!clean) return 'n_commander';
+  const bytes = new TextEncoder().encode(clean);
+  const hex = Array.from(bytes)
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
+    .slice(0, 80);
+  return 'n_' + hex;
+}
+
 export function getProfileKey() {
   const fromUrl = new URLSearchParams(location.search).get('profile');
   if (fromUrl) return 'u_' + fromUrl.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 20);
@@ -61,6 +73,7 @@ export function createDefaultProfile(key) {
     key,
     name: 'Commander',
     avatar: '',
+    vehicleId: 'tank',
     coins: 150,
     winCoins: 0,
     xp: 0,
@@ -293,28 +306,48 @@ export class MultiplayerService {
   }
 
   // ==========================================================================
-  // 3. PROFILE: เหรียญ + Artifact (/profiles/<key>)
+  // 3. PROFILE: เหรียญ + Artifact + รถ + รูปดิสเพลย์ ผูกตามชื่อ (/profiles/<key>)
   // ==========================================================================
+  _profileStorageKey(key = this.profileKey) {
+    return `${LS.profile}_${key}`;
+  }
+
+  switchProfileByName(name) {
+    const fromUrl = new URLSearchParams(location.search).get('profile');
+    if (fromUrl) return;
+    const nextKey = nameToProfileKey(name);
+    if (nextKey === this.profileKey) return;
+    if (this._profileUnsub) {
+      this._profileUnsub();
+      this._profileUnsub = null;
+    }
+    this.profileKey = nextKey;
+    localStorage.setItem(LS.profileKey, nextKey);
+    if (this._localProfileCb) {
+      this.subscribeProfile(this._localProfileCb);
+    }
+  }
+
   subscribeProfile(callback) {
     this._localProfileCb = callback;
-    callback(normalizeProfile(readLocalJSON(LS.profile, null), this.profileKey));
+    if (this._profileUnsub) {
+      this._profileUnsub();
+      this._profileUnsub = null;
+    }
+    const key = this.profileKey;
+    callback(normalizeProfile(readLocalJSON(this._profileStorageKey(key), null), key));
     if (!isFirebaseReady) return;
-    dbApi.onValue(dbApi.ref(db, `profiles/${this.profileKey}`), (snap) => {
-      const norm = normalizeProfile(snap.val(), this.profileKey);
-      writeLocalJSON(LS.profile, norm);
+    const refObj = dbApi.ref(db, `profiles/${key}`);
+    this._profileUnsub = dbApi.onValue(refObj, (snap) => {
+      if (this.profileKey !== key) return;
+      const norm = normalizeProfile(snap.val(), key);
+      writeLocalJSON(this._profileStorageKey(key), norm);
       callback(norm);
     });
   }
 
   async updateProfileFields(fields) {
-    if (!isFirebaseReady) {
-      const cur = normalizeProfile(readLocalJSON(LS.profile, null), this.profileKey);
-      const next = { ...cur, ...fields };
-      writeLocalJSON(LS.profile, next);
-      this._localProfileCb?.(next);
-      return;
-    }
-    await dbApi.update(dbApi.ref(db, `profiles/${this.profileKey}`), { ...fields, key: this.profileKey });
+    await this.mutateProfile((cur) => ({ ...cur, ...fields }));
   }
 
   /**
@@ -324,10 +357,10 @@ export class MultiplayerService {
   async mutateProfile(mutator) {
     const key = this.profileKey;
     if (!isFirebaseReady) {
-      const cur = normalizeProfile(readLocalJSON(LS.profile, null), key);
+      const cur = normalizeProfile(readLocalJSON(this._profileStorageKey(key), null), key);
       const next = mutator(structuredClone(cur));
       if (!next) return { committed: false, profile: cur };
-      writeLocalJSON(LS.profile, next);
+      writeLocalJSON(this._profileStorageKey(key), next);
       this._localProfileCb?.(next);
       return { committed: true, profile: next };
     }
@@ -335,7 +368,9 @@ export class MultiplayerService {
       const next = mutator(normalizeProfile(cur, key));
       return next === undefined || next === null ? undefined : next;
     });
-    return { committed: res.committed, profile: normalizeProfile(res.snapshot.val(), key) };
+    const norm = normalizeProfile(res.snapshot.val(), key);
+    if (res.committed) writeLocalJSON(this._profileStorageKey(key), norm);
+    return { committed: res.committed, profile: norm };
   }
 
   /**

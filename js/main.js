@@ -310,6 +310,7 @@ class ArtilleryArenaApp {
       effectId: localStorage.getItem('artillery_player_effect') || '',
       avatar: '',
     };
+    this.mp.switchProfileByName(this.profile.name);
     this.selectedStageId = 'random';
     this.selectedSeasonId = 'random';
     this.selectedMode = '1v1';
@@ -569,6 +570,14 @@ class ArtilleryArenaApp {
 
     this.mp.subscribeProfile((prof) => {
       this.accountProfile = prof;
+      if (prof.vehicleId) {
+        this.profile.vehicleId = prof.vehicleId;
+        localStorage.setItem('artillery_player_vehicle', prof.vehicleId);
+      }
+      if (prof.avatar) {
+        this.profile.avatar = prof.avatar;
+        this._updateAvatarUI(prof.avatar, `${estimateBase64KB(prof.avatar)} KB`);
+      }
       const lvInfo = getLevelFromXp(prof.xp || 0);
       const cls = getLevelClass(lvInfo.level);
       const lvEl = document.getElementById('lobby-level-badge');
@@ -601,9 +610,21 @@ class ArtilleryArenaApp {
   _bindLobbyUI() {
     const nameInput = document.getElementById('input-player-name');
     nameInput.value = this.profile.name;
+    let nameSwitchTimer = null;
+    const applyNameSwitch = () => {
+      this.profile.name = nameInput.value.trim() || 'Commander';
+      localStorage.setItem('artillery_player_name', this.profile.name);
+      this.mp.switchProfileByName(this.profile.name);
+    };
     nameInput.addEventListener('input', () => {
       this.profile.name = nameInput.value.trim() || 'Commander';
       localStorage.setItem('artillery_player_name', this.profile.name);
+      clearTimeout(nameSwitchTimer);
+      nameSwitchTimer = setTimeout(applyNameSwitch, 450);
+    });
+    nameInput.addEventListener('change', () => {
+      clearTimeout(nameSwitchTimer);
+      applyNameSwitch();
     });
     this._updateAvatarUI(this.profile.avatar, `${estimateBase64KB(this.profile.avatar)} KB`);
 
@@ -886,6 +907,7 @@ class ArtilleryArenaApp {
         this.sound.playClick();
         this.profile.vehicleId = v.id;
         localStorage.setItem('artillery_player_vehicle', v.id);
+        this.mp.updateProfileFields({ name: this.profile.name, vehicleId: v.id }).catch(() => {});
         this._renderVehicleSelector();
       });
       grid.appendChild(btn);
