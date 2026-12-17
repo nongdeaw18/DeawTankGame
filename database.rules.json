@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "gameSettings": {
+      ".read": true,
+      ".write": true,
+      ".validate": "newData.hasChildren(['initialHp', 'turnTimeSec', 'gravity', 'maxWind']) && newData.child('initialHp').isNumber() && newData.child('initialHp').val() >= 50 && newData.child('initialHp').val() <= 500 && newData.child('turnTimeSec').isNumber() && newData.child('turnTimeSec').val() >= 10 && newData.child('turnTimeSec').val() <= 90"
+    },
+    "leaderboard": {
+      ".read": true,
+      ".indexOn": ["score", "wins"],
+      "$playerKey": {
+        ".write": true,
+        ".validate": "!newData.exists() || (newData.hasChildren(['name', 'score']) && newData.child('name').isString() && newData.child('name').val().length <= 32 && newData.child('score').isNumber() && (!newData.child('avatar').exists() || (newData.child('avatar').isString() && newData.child('avatar').val().length <= 45000)))"
+      }
+    },
+    "rooms": {
+      ".read": true,
+      ".write": true,
+      "$roomCode": {
+        ".validate": "!newData.exists() || (newData.hasChildren(['code', 'mode', 'status']) && newData.child('code').isString() && newData.child('code').val().length <= 8)",
+        "players": {
+          "$playerId": {
+            ".validate": "!newData.exists() || (newData.hasChildren(['id', 'name', 'team']) && (!newData.child('avatar').exists() || (newData.child('avatar').isString() && newData.child('avatar').val().length <= 45000)))"
+          }
+        }
+      }
+    }
+  }
+}

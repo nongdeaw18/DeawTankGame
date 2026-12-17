@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1321" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>ครูเดียวรถถังเดือด — Artillery Arena Online</title>
+  <!-- ใช้ Relative Path เท่านั้นเพื่อให้ทำงานบน GitHub Pages ได้สมบูรณ์ -->
+  <link rel="stylesheet" href="./css/style.css?v=step2" />
+</head>
+<body>
+  <!-- =====================================================================
+       PORTRAIT LOCK OVERLAY (ล็อกการเล่นเฉพาะแนวนอน Landscape เท่านั้น)
+       ===================================================================== -->
+  <div id="portrait-overlay" class="portrait-overlay" aria-live="polite">
+    <div class="portrait-card">
+      <div class="rotate-phone-icon" aria-hidden="true">
+        <div class="phone-frame">
+          <div class="phone-screen"></div>
+        </div>
+        <span class="rotate-arrow">↻</span>
+      </div>
+      <h2>กรุณาหมุนหน้าจอเป็นแนวนอน</h2>
+      <p>เกม "ครูเดียวรถถังเดือด" ล็อกการเล่นเฉพาะแนวนอน (Landscape) เท่านั้น กรุณาหมุนเครื่องเพื่อเข้าเล่น</p>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       TOAST / FLOATING NOTIFICATIONS (วางไว้ด้านล่างทั้งหมด)
+       ===================================================================== -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- =====================================================================
+       SCREEN 1: LOBBY & PROFILE SETUP (หน้าล็อบบี้หลัก)
+       ===================================================================== -->
+  <main id="screen-lobby" class="screen screen-active">
+    <header class="lobby-header">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🎯</div>
+        <div>
+          <h1>ครูเดียวรถถังเดือด <span class="badge-online" id="connection-badge">LOCAL / BOT</span></h1>
+          <p class="brand-sub">Artillery Arena Online • 2D Turn-Based Artillery</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="coin-pill" id="lobby-coins-pill" title="เหรียญของคุณ">🪙 <strong id="lobby-coins">150</strong></span>
+        <button id="btn-open-shop" class="btn btn-accent btn-sm" type="button">🛒 ร้านค้า / ตีบวก</button>
+        <button id="btn-vfx-toggle" class="btn btn-secondary btn-sm" type="button" title="เปิด/ปิดเอฟเฟกต์ความละเอียดสูง">✨ VFX: ON</button>
+        <button id="btn-sound-toggle" class="btn btn-icon" type="button" title="เปิด/ปิดเสียง">🔊</button>
+        <button id="btn-open-leaderboard" class="btn btn-secondary btn-sm" type="button">🏆 อันดับ</button>
+        <button id="btn-open-admin" class="btn btn-secondary btn-sm" type="button">⚙️ Admin</button>
+      </div>
+    </header>
+
+    <div class="lobby-grid">
+      <!-- คอลัมน์ซ้าย: โปรไฟล์ผู้เล่น + อัปโหลดใบหน้า + พาหนะ -->
+      <section class="panel profile-panel">
+        <h2 class="panel-title">👤 โปรไฟล์นักรบ &amp; พาหนะ</h2>
+
+        <div class="profile-top">
+          <div class="avatar-preview-wrap">
+            <img id="lobby-avatar-img" class="avatar-circle-lg" alt="Avatar ใบหน้าผู้เล่น" />
+            <span id="avatar-size-badge" class="avatar-size-badge">Default</span>
+          </div>
+
+          <div class="profile-inputs">
+            <label class="field-label" for="input-player-name">ชื่อผู้เล่น</label>
+            <input id="input-player-name" class="text-input" type="text" maxlength="16" placeholder="เช่น ครูเดียว" value="Commander" />
+
+            <div class="avatar-btn-row">
+              <button id="btn-upload-avatar" class="btn btn-primary btn-sm" type="button">🖼️ อัปโหลดรูปใบหน้า</button>
+              <input id="input-avatar-file" type="file" accept="image/png,image/jpeg,image/webp" hidden />
+            </div>
+            <div id="lobby-equipped-summary" class="equipped-summary"></div>
+          </div>
+        </div>
+
+        <div class="vehicle-section">
+          <label class="field-label">เลือกพาหนะ (ใบหน้าจะสวมที่ตำแหน่งคนขับ + มีสกิลประจำยาน)</label>
+          <div class="vehicle-grid" id="vehicle-selector">
+            <!-- สร้างการ์ดยานอัตโนมัติจาก DEFAULT_VEHICLES + ยานที่ Admin เพิ่ม -->
+          </div>
+        </div>
+      </section>
+
+      <!-- คอลัมน์กลาง: โหมดการเล่น & ห้อง Multiplayer -->
+      <section class="panel match-panel">
+        <h2 class="panel-title">⚔️ โหมดการเล่น &amp; ห้องออนไลน์</h2>
+
+        <div class="mode-selector">
+          <button type="button" class="mode-btn selected" data-mode="1v1">
+            <strong>1 vs 1</strong>
+            <span>ดวลเดี่ยว 1 ต่อ 1</span>
+          </button>
+          <button type="button" class="mode-btn" data-mode="2v2">
+            <strong>2 vs 2</strong>
+            <span>ศึกทีม 2 ต่อ 2 (4 คน)</span>
+          </button>
+        </div>
+
+        <div class="quick-play-box">
+          <button id="btn-play-bot" class="btn btn-accent btn-lg btn-block" type="button">
+            🤖 เล่นทันที vs AI Bot (Offline / Local)
+          </button>
+          <button id="btn-play-local-pvp" class="btn btn-secondary btn-sm btn-block" type="button">
+            👥 เล่นผลัดกันยิงบนเครื่องเดียว (Hotseat Local)
+          </button>
+        </div>
+
+        <div class="divider-line"><span>หรือ เล่นออนไลน์ผ่าน Firebase</span></div>
+
+        <div class="online-room-controls">
+          <button id="btn-create-room" class="btn btn-primary" type="button">➕ สร้างห้องออนไลน์</button>
+
+          <div class="join-row">
+            <input id="input-room-code" class="text-input code-input" type="text" maxlength="6" placeholder="รหัสห้อง (เช่น AB12CD)" />
+            <button id="btn-join-room" class="btn btn-success" type="button">🚪 เข้าร่วม</button>
+          </div>
+        </div>
+
+        <div id="waiting-room-box" class="waiting-room-box hidden">
+          <div class="waiting-header">
+            <div>
+              <span class="waiting-label">รหัสห้อง:</span>
+              <strong id="display-room-code" class="room-code-badge">------</strong>
+              <button id="btn-copy-code" class="btn btn-ghost btn-xs" type="button">📋 คัดลอก</button>
+            </div>
+            <button id="btn-leave-room" class="btn btn-danger btn-xs" type="button">ออกจากห้อง</button>
+          </div>
+
+          <div class="waiting-team-switch">
+            <button id="btn-switch-left" class="btn btn-secondary btn-xs" type="button">⬅️ ย้ายฝั่งซ้าย</button>
+            <button id="btn-switch-right" class="btn btn-secondary btn-xs" type="button">ย้ายฝั่งขวา ➡️</button>
+          </div>
+
+          <div id="waiting-players-list" class="waiting-players-list"></div>
+
+          <div class="waiting-footer">
+            <span id="waiting-status-text" class="waiting-status">กำลังรอผู้เล่น...</span>
+            <button id="btn-start-online-match" class="btn btn-accent btn-sm hidden" type="button">🚀 เริ่มเกมเลย!</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- คอลัมน์ขวาสุด: Leaderboard โชว์ทันทีบนหน้าล็อกอินเข้าเล่น -->
+      <section class="panel lobby-lb-panel">
+        <div class="lobby-lb-header">
+          <h2 class="panel-title">🏆 อันดับนักรบ (Leaderboard)</h2>
+          <div class="lobby-lb-tabs">
+            <button type="button" class="lb-tab active" data-filter="all">All</button>
+            <button type="button" class="lb-tab" data-filter="1v1">1v1</button>
+            <button type="button" class="lb-tab" data-filter="2v2">2v2</button>
+          </div>
+        </div>
+
+        <div class="lobby-lb-table-wrap">
+          <table class="lb-table lb-table-compact">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>ผู้เล่น</th>
+                <th>W/L</th>
+                <th>แต้ม</th>
+              </tr>
+            </thead>
+            <tbody id="lobby-leaderboard-tbody">
+              <tr><td colspan="4" class="lb-empty">ยังไม่มีประวัติการเล่น — เริ่มเกมแรกเลย!</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="stage-random-note">
+          🌍 สุ่มฉากแฟนตาซี <strong>10 ด่าน / ฤดูกาล</strong> ทุกเกม (ฝน พายุหิมะ ซากุระ ลาวา แสงเหนือ ฯลฯ มีผลต่อตัวละครจริง!)
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- =====================================================================
+       SCREEN 2: GAMEPLAY ARENA (หน้าจอเล่นเกมแนวนอนเต็ม 100dvh)
+       ===================================================================== -->
+  <section id="screen-game" class="screen">
+    <canvas id="game-canvas" class="game-canvas"></canvas>
+
+    <!-- TOP HUD: เฉพาะหน้าต่างใบหน้า + ชื่อผู้เล่นซ้าย vs ขวา และปุ่มลัดด้านบน -->
+    <header class="game-top-hud">
+      <!-- ฝั่งซ้าย: แสดงเฉพาะชื่อผู้เล่นเท่านั้น (ไม่มีคำว่าทีม Alpha) -->
+      <div class="hud-team hud-team-alpha">
+        <div class="hud-portrait-box alpha" id="hud-alpha-portrait-box">
+          <canvas id="hud-alpha-portrait-canvas" class="hud-portrait-canvas" width="76" height="76"></canvas>
+          <span id="hud-alpha-dmg-tag" class="portrait-dmg-tag hidden">🤕</span>
+        </div>
+        <div class="hud-team-info">
+          <div class="team-header">
+            <span id="hud-left-name" class="player-badge left">ผู้เล่น 1</span>
+            <span id="hud-alpha-hp-text" class="hp-num">120 / 120</span>
+          </div>
+          <div class="hp-bar-track">
+            <div id="hud-alpha-hp-fill" class="hp-bar-fill alpha" style="width: 100%;"></div>
+          </div>
+          <div id="hud-alpha-roster" class="team-roster-mini"></div>
+        </div>
+      </div>
+
+      <div class="hud-top-buttons">
+        <button id="btn-game-sound" class="btn-hud-icon" type="button" title="เสียง">🔊</button>
+        <button id="btn-game-vfx" class="btn-hud-icon" type="button" title="High VFX">✨</button>
+        <button id="btn-game-settings" class="btn-hud-icon" type="button" title="ตั้งค่า Admin">⚙️</button>
+        <button id="btn-exit-game" class="btn-hud-icon btn-hud-exit" type="button" title="กลับล็อบบี้">✖</button>
+      </div>
+
+      <!-- ฝั่งขวา: แสดงเฉพาะชื่อผู้เล่นเท่านั้น (ไม่มีคำว่าทีม Beta) -->
+      <div class="hud-team hud-team-beta">
+        <div class="hud-team-info">
+          <div class="team-header">
+            <span id="hud-beta-hp-text" class="hp-num">120 / 120</span>
+            <span id="hud-right-name" class="player-badge right">คู่ต่อสู้</span>
+          </div>
+          <div class="hp-bar-track">
+            <div id="hud-beta-hp-fill" class="hp-bar-fill beta" style="width: 100%;"></div>
+          </div>
+          <div id="hud-beta-roster" class="team-roster-mini"></div>
+        </div>
+        <div class="hud-portrait-box beta" id="hud-beta-portrait-box">
+          <canvas id="hud-beta-portrait-canvas" class="hud-portrait-canvas" width="76" height="76"></canvas>
+          <span id="hud-beta-dmg-tag" class="portrait-dmg-tag hidden">🤕</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- สถานะเอฟเฟกต์พิเศษ (ย้ายมาไว้ด้านล่างเหนือแผงควบคุม) -->
+    <div id="hud-active-buffs" class="hud-active-buffs"></div>
+
+    <!-- BOTTOM THUMB-ZONE CONTROLS + เทิร์น + ลม + ชื่อด่าน (อยู่ด้านล่างทั้งหมด) -->
+    <div class="game-bottom-controls">
+      <!-- มุมซ้ายล่าง: จอยสติ๊กเดียวใช้ทั้งเดินและเล็งองศา -->
+      <div class="control-cluster left-cluster joystick-cluster">
+        <div class="joystick-side-info">
+          <div class="fuel-row">
+            <span>⛽</span>
+            <div class="fuel-track"><div id="hud-fuel-fill" class="fuel-fill" style="width: 100%;"></div></div>
+          </div>
+          <div class="joystick-readout">
+            <span>มุมเล็ง</span>
+            <strong id="hud-angle-val">45°</strong>
+          </div>
+          <button id="btn-joystick-mode" class="btn-joy-mode" type="button" title="สลับโหมดจอยสติ๊ก">
+            🕹️ เดิน+เล็ง
+          </button>
+        </div>
+
+        <div id="virtual-joystick" class="virtual-joystick" aria-label="จอยสติ๊กเดินและเล็ง">
+          <div class="joystick-ring"></div>
+          <div class="joystick-cross-h"></div>
+          <div class="joystick-cross-v"></div>
+          <div id="joystick-knob" class="joystick-knob">
+            <span>🎯</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ตรงกลางล่าง: แสดงเทิร์น + ลม + เวลา + ชื่อด่าน + Sudden Death (เกจพาวเวอร์ย้ายเข้าปุ่ม FIRE แล้ว) -->
+      <div class="power-center-cluster">
+        <div class="hud-center hud-bottom-info">
+          <div class="hud-bottom-top-row">
+            <div class="turn-banner" id="hud-turn-banner">เทิร์นของ: Commander</div>
+            <div id="hud-sudden-death-badge" class="sudden-death-badge hidden">🔥 SUDDEN DEATH!</div>
+            <div class="hud-metrics">
+              <div class="wind-widget" title="ทิศทางและความแรงลม">
+                <span class="wind-label">WIND</span>
+                <span id="hud-wind-arrow" class="wind-arrow">➔</span>
+                <span id="hud-wind-val" class="wind-val">0</span>
+              </div>
+              <div class="timer-widget" id="hud-timer-box" title="เวลาที่เหลือในเทิร์น">
+                <span class="timer-icon">⏱️</span>
+                <span id="hud-timer-val">25</span>
+              </div>
+            </div>
+          </div>
+          <div id="hud-stage-badge" class="hud-stage-badge" title="สภาพพื้นที่และฤดูกาลที่มีผลต่อเกม">
+            🌸 หุบเขาซากุระ
+          </div>
+        </div>
+      </div>
+
+      <!-- มุมขวาล่าง: แถบอาวุธ + ปุ่ม ULTIMATE + ปุ่ม FIRE พร้อมหลอดเกจพาวเวอร์ด้านในปุ่ม -->
+      <div class="control-cluster right-cluster">
+        <div class="right-weapons-col">
+          <div id="weapon-bar" class="weapon-bar" role="radiogroup" aria-label="เลือกอาวุธ"></div>
+          <button id="btn-ultimate" class="ult-btn" type="button" disabled title="ท่าไม้ตายประจำยาน (ชาร์จให้เต็ม 100%)">
+            <span id="ult-btn-label">⚡ ท่าไม้ตาย (0%)</span>
+            <span class="ult-bar-bg"><span id="ult-bar-fill" class="ult-bar-fill" style="width:0%"></span></span>
+          </button>
+        </div>
+
+        <button id="btn-fire" class="fire-btn" type="button" style="--charge-deg: 0deg; --charge-color: #22c55e;">
+          <span class="fire-ring"></span>
+          <span class="fire-btn-inner">
+            <!-- หลอดเกจพาวเวอร์ภายในปุ่มยิงโดยตรง -->
+            <span id="hud-power-fill" class="fire-inner-fill" style="height: 0%;"></span>
+            <span id="hud-power-last-marker" class="fire-last-marker" style="bottom: 0%;"></span>
+            <span id="hud-power-val" class="fire-btn-pct">0%</span>
+            <span id="fire-btn-main" class="fire-btn-main">FIRE</span>
+            <span id="fire-btn-sub" class="fire-btn-sub">กดค้างชาร์จ</span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- GAME OVER OVERLAY -->
+    <div id="gameover-overlay" class="modal-backdrop hidden">
+      <div class="modal-card gameover-card">
+        <div id="gameover-icon" class="gameover-icon">🏆</div>
+        <h2 id="gameover-title">ชนะการต่อสู้!</h2>
+        <p id="gameover-subtitle">การต่อสู้สิ้นสุดลงแล้ว</p>
+        <div id="gameover-stats" class="gameover-stats"></div>
+        <div class="modal-actions">
+          <button id="btn-rematch" class="btn btn-accent" type="button">🔁 เล่นอีกครั้ง</button>
+          <button id="btn-gameover-lobby" class="btn btn-secondary" type="button">🏠 กลับหน้าล็อบบี้</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       MODAL 1: AVATAR UPLOAD CROPPER (อัปโหลด & ครอปวงกลม 96x96 เท่านั้น — ไม่มีกล้อง)
+       ===================================================================== -->
+  <div id="modal-avatar" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-avatar-title">
+    <div class="modal-card modal-avatar-card">
+      <div class="modal-header">
+        <h3 id="modal-avatar-title">🖼️ ปรับแต่งใบหน้าตัวละคร</h3>
+        <button id="btn-close-avatar-modal" class="btn-close" type="button" aria-label="ปิด">✖</button>
+      </div>
+
+      <div class="avatar-modal-body">
+        <div id="crop-stage" class="crop-stage">
+          <p class="crop-hint">ลากเลื่อนจัดตำแหน่งใบหน้า และเลื่อนแถบซูมให้อยู่ในกรอบวงกลม</p>
+          <div class="crop-canvas-wrap">
+            <canvas id="crop-canvas" width="220" height="220"></canvas>
+          </div>
+          <div class="crop-zoom-row">
+            <span>🔍 ซูม</span>
+            <input id="input-crop-zoom" type="range" min="1" max="3" step="0.05" value="1.2" />
+          </div>
+          <div class="modal-actions">
+            <button id="btn-retake-photo" class="btn btn-secondary btn-sm" type="button">เลือกรูปใหม่</button>
+            <button id="btn-confirm-avatar" class="btn btn-success" type="button">✅ ใช้รูปนี้ (ย่อ 96×96)</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: SHOP / UPGRADE / INVENTORY ARTIFACTS
+       ===================================================================== -->
+  <div id="modal-shop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-shop-title">
+    <div class="modal-card modal-shop-card">
+      <div class="modal-header">
+        <h3 id="modal-shop-title">🛒 ร้านค้า Artifact &amp; ตีบวก (+1 ถึง +5)</h3>
+        <div class="shop-header-right">
+          <span class="coin-pill">🪙 <strong id="shop-coins">0</strong></span>
+          <button id="btn-close-shop" class="btn-close" type="button" aria-label="ปิด">✖</button>
+        </div>
+      </div>
+
+      <div class="shop-tabs">
+        <button type="button" class="shop-tab active" data-tab="buy">🛍️ ซื้อ Artifact</button>
+        <button type="button" class="shop-tab" data-tab="bag">🎒 คลัง &amp; ตีบวก</button>
+      </div>
+
+      <div id="shop-tab-buy" class="shop-body"></div>
+      <div id="shop-tab-bag" class="shop-body hidden"></div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: ADMIN DASHBOARD (ซ่อนรหัสผ่าน — ห้ามแสดง PIN บนหน้าจอ)
+       ===================================================================== -->
+  <div id="modal-admin" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-admin-title">
+    <div class="modal-card modal-admin-card">
+      <div class="modal-header">
+        <h3 id="modal-admin-title">⚙️ Admin Dashboard</h3>
+        <button id="btn-close-admin" class="btn-close" type="button" aria-label="ปิด">✖</button>
+      </div>
+
+      <!-- หน้าจอล็อก PIN (ไม่แสดงเลขรหัสบน UI) -->
+      <div id="admin-pin-gate" class="admin-pin-gate">
+        <p>กรุณากรอกรหัสผ่านผู้ดูแลระบบเพื่อเข้าตั้งค่า</p>
+        <div class="pin-row">
+          <input id="input-admin-pin" class="text-input pin-input" type="password" inputmode="numeric" maxlength="8" placeholder="•••••" />
+          <button id="btn-unlock-admin" class="btn btn-primary" type="button">🔓 ปลดล็อก</button>
+        </div>
+        <p id="admin-pin-error" class="error-text hidden">รหัสผ่านไม่ถูกต้อง!</p>
+      </div>
+
+      <div id="admin-settings-panel" class="admin-settings-panel hidden">
+        <div class="admin-grid">
+          <div class="admin-section">
+            <h4>🎮 ฟิสิกส์, FIRE &amp; Sudden Death</h4>
+            <div class="form-row"><label for="set-initial-hp">HP เริ่มต้น</label><input id="set-initial-hp" type="number" min="50" max="500" step="10" value="120" /></div>
+            <div class="form-row"><label for="set-turn-time">เวลาต่อเทิร์น (วินาที)</label><input id="set-turn-time" type="number" min="10" max="90" step="5" value="25" /></div>
+            <div class="form-row"><label for="set-gravity">แรงโน้มถ่วง (Gravity)</label><input id="set-gravity" type="number" min="120" max="600" step="10" value="320" /></div>
+            <div class="form-row"><label for="set-max-wind">ลมสูงสุด (Max Wind)</label><input id="set-max-wind" type="number" min="0" max="150" step="5" value="70" /></div>
+            <div class="form-row"><label for="set-overcharge-ms">เวลา Overcharge (ms)</label><input id="set-overcharge-ms" type="number" min="400" max="4000" step="100" value="1200" /></div>
+            <div class="form-row checkbox-row"><label for="set-sd-enabled">เปิด Sudden Death</label><input id="set-sd-enabled" type="checkbox" checked /></div>
+            <div class="form-row"><label for="set-sd-turn">Sudden Death เทิร์นที่</label><input id="set-sd-turn" type="number" min="4" max="40" value="14" /></div>
+            <div class="form-row checkbox-row"><label for="set-stakes-enabled">ชิง Artifact เมื่อชนะออนไลน์</label><input id="set-stakes-enabled" type="checkbox" checked /></div>
+            <div class="form-row"><label for="set-coin-win">เหรียญรางวัลชนะ (ออนไลน์)</label><input id="set-coin-win" type="number" min="0" max="500" value="60" /></div>
+          </div>
+
+          <div class="admin-section">
+            <h4>📦 กล่องดรอป (Air-Drop Crates)</h4>
+            <div class="form-row checkbox-row"><label for="set-crates-enabled">เปิดใช้งานกล่องดรอป</label><input id="set-crates-enabled" type="checkbox" checked /></div>
+            <div class="form-row"><label for="set-crate-interval">ดรอปทุกกี่เทิร์น</label><input id="set-crate-interval" type="number" min="1" max="10" value="2" /></div>
+            <div class="form-row"><label for="set-crate-max">จำนวนกล่องสูงสุดบนฉาก</label><input id="set-crate-max" type="number" min="1" max="8" value="3" /></div>
+
+            <div class="drop-rates-box">
+              <div class="drop-rates-title">โอกาสสุ่มกล่องมาตรฐาน (%)</div>
+              <div class="rate-row"><label for="rate-repair">🩹 ซ่อมแซม (Repair)</label><input id="rate-repair" type="number" min="0" max="100" value="22" /></div>
+              <div class="rate-row"><label for="rate-mega">💥 อาวุธทำลายล้าง (Mega)</label><input id="rate-mega" type="number" min="0" max="100" value="18" /></div>
+              <div class="rate-row"><label for="rate-shield">🛡️ เกราะสะท้อน (Shield)</label><input id="rate-shield" type="number" min="0" max="100" value="16" /></div>
+              <div class="rate-row"><label for="rate-swap">🔀 สลับตำแหน่ง (Swap)</label><input id="rate-swap" type="number" min="0" max="100" value="14" /></div>
+              <div class="rate-row"><label for="rate-booby">☠️ กับดักหลอก (Booby)</label><input id="rate-booby" type="number" min="0" max="100" value="14" /></div>
+              <div class="rate-row"><label for="rate-double">⚡ ยิงเบิ้ล 2x (Double)</label><input id="rate-double" type="number" min="0" max="100" value="16" /></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- จัดการยานพาหนะ (แก้ไขตำแหน่งหัว / รูปทรงกระสุน / เพิ่มยานใหม่) -->
+        <div class="admin-section">
+          <div class="admin-section-head">
+            <h4>🚀 จัดการยานพาหนะ &amp; สร้างยานใหม่</h4>
+            <button id="btn-admin-add-vehicle" class="btn btn-primary btn-xs" type="button">➕ เพิ่มยานใหม่</button>
+          </div>
+          <div id="admin-vehicle-list" class="admin-vehicle-list"></div>
+          <input id="input-admin-vehicle-img" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+        </div>
+
+        <div class="admin-danger-zone">
+          <button id="btn-admin-clear-rooms" class="btn btn-danger btn-sm" type="button">🧹 ล้างห้องค้าง</button>
+          <button id="btn-admin-reset-lb" class="btn btn-danger btn-sm" type="button">🗑️ รีเซ็ต Leaderboard</button>
+          <div class="spacer"></div>
+          <button id="btn-admin-save" class="btn btn-success" type="button">💾 บันทึกค่าลง /gameSettings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 4: LEADERBOARD ออนไลน์
+       ===================================================================== -->
+  <div id="modal-leaderboard" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-lb-title">
+    <div class="modal-card modal-lb-card">
+      <div class="modal-header">
+        <h3 id="modal-lb-title">🏆 Leaderboard อันดับนักรบ</h3>
+        <button id="btn-close-leaderboard" class="btn-close" type="button" aria-label="ปิด">✖</button>
+      </div>
+
+      <div class="lb-filter-bar">
+        <button type="button" class="lb-tab active" data-filter="all">ทั้งหมด (All)</button>
+        <button type="button" class="lb-tab" data-filter="1v1">โหมด 1v1</button>
+        <button type="button" class="lb-tab" data-filter="2v2">โหมด 2v2</button>
+      </div>
+
+      <div class="lb-table-wrap">
+        <table class="lb-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>ผู้เล่น</th>
+              <th>พาหนะ</th>
+              <th>ชนะ / แพ้</th>
+              <th>Win Rate</th>
+              <th>แต้ม</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-tbody">
+            <tr><td colspan="6" class="lb-empty">กำลังโหลดข้อมูล...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- โหลดโมดูลหลักแบบ ES Modules ด้วย Relative Path -->
+  <script type="module" src="./js/main.js?v=step2b"></script>
+</body>
+</html>
