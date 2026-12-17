@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ============================================================================
  * js/firebase-config.js
  * ตั้งค่า Firebase SDK v10+ (Modular) สำหรับ Realtime Database
@@ -24,7 +24,7 @@ import {
   orderByChild,
   limitToLast,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { DEFAULT_VEHICLES, DEFAULT_CUSTOM_VEHICLE } from './physics-weapons.js?v=step9';
+import { DEFAULT_VEHICLES, DEFAULT_CUSTOM_VEHICLE } from './physics-weapons.js?v=step10';
 
 /**
  * ----------------------------------------------------------------------------

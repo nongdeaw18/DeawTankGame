@@ -19,8 +19,8 @@ import {
   WEAPONS,
   FANTASY_STAGES,
   ARTIFACT_CATALOG,
-} from './physics-weapons.js?v=step9';
-import { drawInjuryOverlay } from './avatar-camera.js?v=step9';
+} from './physics-weapons.js?v=step10';
+import { drawInjuryOverlay } from './avatar-camera.js?v=step10';
 
 const TEAM_COLORS = {
   alpha: { main: '#3b82f6', light: '#93c5fd' },

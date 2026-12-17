@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ============================================================================
  * js/main.js — ครูเดียวรถถังเดือด (Artillery Arena Online)
  * - Game Loop (Fixed Timestep Physics + Smooth Canvas Render)
@@ -11,14 +11,14 @@
  * ============================================================================
  */
 
-import { DEFAULT_GAME_SETTINGS, saveLocalFirebaseConfig, getStoredFirebaseConfig } from './firebase-config.js?v=step9';
+import { DEFAULT_GAME_SETTINGS, saveLocalFirebaseConfig, getStoredFirebaseConfig } from './firebase-config.js?v=step10';
 import {
   AvatarUploadManager,
   createDefaultAvatar,
   estimateBase64KB,
   fileToMediaDataUrl,
   fileToAudioDataUrl,
-} from './avatar-camera.js?v=step9';
+} from './avatar-camera.js?v=step10';
 import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
@@ -61,9 +61,9 @@ import {
   describeArtifact,
   isSuddenDeath,
   getWaterLevel,
-} from './physics-weapons.js?v=step9';
-import { GameRenderer } from './renderer.js?v=step9';
-import { MultiplayerService, getEquippedArtifacts } from './multiplayer.js?v=step9';
+} from './physics-weapons.js?v=step10';
+import { GameRenderer } from './renderer.js?v=step10';
+import { MultiplayerService, getEquippedArtifacts } from './multiplayer.js?v=step10';
 
 const ADMIN_PIN = '12345';
 

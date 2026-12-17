@@ -1,4 +1,4 @@
-/**
+﻿/**
  * ============================================================================
  * js/multiplayer.js
  * ชั้นข้อมูลทั้งหมดของเกม ผ่าน Firebase Realtime Database (Fallback = localStorage)
@@ -16,7 +16,7 @@
  * ============================================================================
  */
 
-import { db, dbApi, isFirebaseReady, DEFAULT_GAME_SETTINGS, mergeSettings } from './firebase-config.js?v=step9';
+import { db, dbApi, isFirebaseReady, DEFAULT_GAME_SETTINGS, mergeSettings } from './firebase-config.js?v=step10';
 
 const LS = {
   settings: 'aa_settings_v2',
