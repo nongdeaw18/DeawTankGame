@@ -3882,9 +3882,14 @@ class ArtilleryArenaApp {
   }
 
   _generateRandomPlayerName() {
-    const prefixes = ['ครูเดียว', 'นักรบสายฟ้า', 'พลปืนเทพ', 'มังกรเหล็ก', 'ราชันย์รถถัง', 'อัศวินไซเบอร์', 'จอมแม่นปืน', 'เสือสมิง'];
-    const num = Math.floor(100 + Math.random() * 900);
-    return `${prefixes[Math.floor(Math.random() * prefixes.length)]}_${num}`;
+    const prefixes = ['นักรบสายฟ้า', 'พลปืนเทพ', 'มังกรเหล็ก', 'ราชันย์รถถัง', 'อัศวินไซเบอร์', 'จอมแม่นปืน', 'เสือสมิง', 'พยัคฆ์เมฆา'];
+    const blocked = ['ครูเดียว', 'krudeaw'];
+    let name = '';
+    do {
+      const num = Math.floor(100 + Math.random() * 900);
+      name = `${prefixes[Math.floor(Math.random() * prefixes.length)]}_${num}`;
+    } while (blocked.some((b) => name.toLowerCase().includes(b.toLowerCase())));
+    return name;
   }
 
   _renderAdminPlayerList() {
