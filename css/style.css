@@ -1863,19 +1863,20 @@ body {
   .hud-stage-badge { font-size: 0.56rem; padding: 1px 6px; max-width: 210px; }
 
   .right-cluster { gap: 5px; }
-  .weapon-bar { gap: 3px; }
-  .weapon-btn { width: 34px; height: 30px; border-radius: 7px; }
-  .weapon-btn .w-icon { font-size: 0.85rem; }
+  .right-weapons-col { gap: 3px; }
+  .weapon-bar { grid-template-columns: repeat(6, 1fr); gap: 2px; }
+  .weapon-btn { width: 27px; height: 26px; border-radius: 6px; }
+  .weapon-btn .w-icon { font-size: 0.78rem; }
   .weapon-btn .w-name { display: none; }
-  .weapon-btn .w-ammo { font-size: 0.52rem; min-width: 13px; height: 13px; }
-  .ult-btn { height: 20px; font-size: 0.58rem; border-radius: 6px; }
+  .weapon-btn .w-ammo { font-size: 0.48rem; min-width: 11px; height: 11px; top: -3px; right: -3px; }
+  .ult-btn { height: 18px; font-size: 0.56rem; border-radius: 6px; }
 
-  .fire-btn { width: 60px; height: 60px; }
-  .fire-btn-inner { width: 52px; height: 52px; }
-  .fire-btn-pct { font-size: 0.82rem; }
-  .fire-btn-main { font-size: 0.76rem; }
+  .fire-btn { width: 56px; height: 56px; }
+  .fire-btn-inner { width: 48px; height: 48px; }
+  .fire-btn-pct { font-size: 0.78rem; }
+  .fire-btn-main { font-size: 0.72rem; }
   .fire-btn-sub { display: none; }
 
-  .toast-container { bottom: 86px; }
-  .hud-active-buffs { bottom: 84px; }
+  .toast-container { bottom: 68px; }
+  .hud-active-buffs { bottom: 66px; }
 }
