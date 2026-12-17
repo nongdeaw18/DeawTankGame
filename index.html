@@ -336,10 +336,23 @@
           </div>
         </div>
 
+        <div id="firebase-setup-box" class="firebase-setup-box hidden">
+          <div class="fb-setup-title">⚙️ ตั้งค่า Firebase Realtime Database (สำหรับเล่นออนไลน์ข้ามเครื่อง)</div>
+          <p class="fb-setup-hint">วางโค้ด <code>firebaseConfig</code> จาก Firebase Console (หรือใส่ <code>apiKey</code>, <code>databaseURL</code>, <code>projectId</code>) แล้วกดบันทึก</p>
+          <textarea id="input-firebase-config" class="text-input fb-config-textarea" rows="3" placeholder='{"apiKey":"...","databaseURL":"https://...-default-rtdb.asia-southeast1.firebasedatabase.app","projectId":"..."}'></textarea>
+          <div class="fb-setup-actions">
+            <button id="btn-save-firebase-config" class="btn btn-primary btn-xs" type="button">💾 บันทึก &amp; เชื่อมต่อออนไลน์</button>
+            <button id="btn-close-fb-setup" class="btn btn-ghost btn-xs" type="button">ปิด</button>
+          </div>
+        </div>
+
         <div class="divider-line"><span>หรือ เล่นบนเครื่องเดียวกัน</span></div>
-        <button id="btn-play-local-pvp" class="btn btn-secondary btn-sm btn-block" type="button">
-          👥 เล่นผลัดกันยิงบนเครื่องเดียว (Hotseat Local)
-        </button>
+        <div class="online-bottom-actions">
+          <button id="btn-play-local-pvp" class="btn btn-secondary btn-sm" style="flex:1;" type="button">
+            👥 ผลัดกันยิงเครื่องเดียว (Hotseat)
+          </button>
+          <button id="btn-toggle-fb-setup" class="btn btn-ghost btn-sm" type="button">⚙️ ตั้งค่า Firebase</button>
+        </div>
       </div>
     </div>
   </div>

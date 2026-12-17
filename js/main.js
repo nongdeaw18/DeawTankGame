@@ -11,7 +11,7 @@
  * ============================================================================
  */
 
-import { DEFAULT_GAME_SETTINGS } from './firebase-config.js?v=step9';
+import { DEFAULT_GAME_SETTINGS, saveLocalFirebaseConfig, getStoredFirebaseConfig } from './firebase-config.js?v=step9';
 import {
   AvatarUploadManager,
   createDefaultAvatar,
@@ -673,9 +673,44 @@ class ArtilleryArenaApp {
       this.startOfflineMatch('local');
     });
 
+    const fbBox = document.getElementById('firebase-setup-box');
+    const fbTextarea = document.getElementById('input-firebase-config');
+    const storedFb = getStoredFirebaseConfig();
+    if (storedFb && fbTextarea) fbTextarea.value = JSON.stringify(storedFb, null, 2);
+
+    document.getElementById('btn-toggle-fb-setup')?.addEventListener('click', () => {
+      this.sound.playClick();
+      fbBox?.classList.toggle('hidden');
+    });
+    document.getElementById('btn-close-fb-setup')?.addEventListener('click', () => {
+      fbBox?.classList.add('hidden');
+    });
+    document.getElementById('btn-save-firebase-config')?.addEventListener('click', () => {
+      const raw = (fbTextarea?.value || '').trim();
+      try {
+        // รองรับทั้ง JSON และ JS object literal จาก Firebase Console
+        const cleaned = raw
+          .replace(/^(const|let|var)\s+\w+\s*=\s*/, '')
+          .replace(/;\s*$/, '')
+          .replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":')
+          .replace(/'/g, '"');
+        const parsed = JSON.parse(cleaned);
+        saveLocalFirebaseConfig(parsed);
+        this.showToast('✅ บันทึก Firebase Config แล้ว! กำลังเชื่อมต่อ...', 'success');
+        setTimeout(() => window.location.reload(), 650);
+      } catch (err) {
+        this.showToast(`Config ไม่ถูกต้อง: ${err.message}`, 'error');
+      }
+    });
+
     // สร้างห้องออนไลน์ (ส่งรูป Avatar ครั้งเดียวตอนเข้าห้อง)
     document.getElementById('btn-create-room').addEventListener('click', async () => {
       this.sound.playClick();
+      if (!this.mp.onlineEnabled) {
+        fbBox?.classList.remove('hidden');
+        this.showToast('กรุณาวางค่า Firebase Config ด้านล่าง หรือเลือกเล่นโหมดเครื่องเดียว', 'warn');
+        return;
+      }
       try {
         const pub = this._buildPublicProfile();
         const code = await this.mp.createRoom(this.selectedMode, pub, this._roomHandlers());
@@ -688,6 +723,11 @@ class ArtilleryArenaApp {
 
     document.getElementById('btn-join-room').addEventListener('click', async () => {
       this.sound.playClick();
+      if (!this.mp.onlineEnabled) {
+        fbBox?.classList.remove('hidden');
+        this.showToast('กรุณาวางค่า Firebase Config ด้านล่าง หรือเลือกเล่นโหมดเครื่องเดียว', 'warn');
+        return;
+      }
       const rawCode = document.getElementById('input-room-code').value;
       try {
         const pub = this._buildPublicProfile();

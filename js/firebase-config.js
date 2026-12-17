@@ -172,19 +172,41 @@ export function mergeSettings(remote) {
 /**
  * ตรวจสอบว่ามีการตั้งค่า Firebase จริงแล้วหรือไม่
  */
-function hasValidFirebaseConfig(cfg) {
+export function hasValidFirebaseConfig(cfg) {
   if (!cfg || !cfg.apiKey || !cfg.databaseURL || !cfg.projectId) return false;
-  if ([cfg.apiKey, cfg.databaseURL, cfg.projectId].some((v) => v.includes('YOUR_'))) return false;
-  return cfg.databaseURL.startsWith('https://');
+  if ([cfg.apiKey, cfg.databaseURL, cfg.projectId].some((v) => String(v).includes('YOUR_'))) return false;
+  return String(cfg.databaseURL).startsWith('https://');
 }
+
+const LS_FB_CFG = 'artillery_firebase_config_v1';
+
+export function getStoredFirebaseConfig() {
+  try {
+    const raw = localStorage.getItem(LS_FB_CFG);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveLocalFirebaseConfig(cfg) {
+  if (!hasValidFirebaseConfig(cfg)) {
+    throw new Error('ข้อมูล Firebase Config ไม่ครบ (ต้องมี apiKey, databaseURL ที่ขึ้นต้นด้วย https:// และ projectId)');
+  }
+  localStorage.setItem(LS_FB_CFG, JSON.stringify(cfg));
+}
+
+const activeFirebaseConfig = hasValidFirebaseConfig(firebaseConfig)
+  ? firebaseConfig
+  : getStoredFirebaseConfig();
 
 let app = null;
 let db = null;
 let isFirebaseReady = false;
 
-if (hasValidFirebaseConfig(firebaseConfig)) {
+if (hasValidFirebaseConfig(activeFirebaseConfig)) {
   try {
-    app = initializeApp(firebaseConfig);
+    app = initializeApp(activeFirebaseConfig);
     db = getDatabase(app);
     isFirebaseReady = true;
     console.info('[Firebase] เชื่อมต่อ Firebase Realtime Database สำเร็จ');
