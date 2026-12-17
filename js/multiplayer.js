@@ -157,11 +157,13 @@ export class MultiplayerService {
   // 1. ADMIN SETTINGS (/gameSettings)
   // ==========================================================================
   subscribeSettings(callback) {
-    if (!isFirebaseReady) {
-      callback(mergeSettings(readLocalJSON(LS.settings, null)));
-      return;
-    }
-    dbApi.onValue(dbApi.ref(db, 'gameSettings'), (snap) => callback(mergeSettings(snap.val())));
+    callback(mergeSettings(readLocalJSON(LS.settings, null)));
+    if (!isFirebaseReady) return;
+    dbApi.onValue(dbApi.ref(db, 'gameSettings'), (snap) => {
+      const merged = mergeSettings(snap.val());
+      writeLocalJSON(LS.settings, merged);
+      callback(merged);
+    });
   }
 
   async saveSettings(newSettings) {
@@ -188,10 +190,8 @@ export class MultiplayerService {
   // 2. LEADERBOARD (/leaderboard)
   // ==========================================================================
   subscribeLeaderboard(callback) {
-    if (!isFirebaseReady) {
-      callback(Object.values(readLocalJSON(LS.leaderboard, {})));
-      return;
-    }
+    callback(Object.values(readLocalJSON(LS.leaderboard, {})));
+    if (!isFirebaseReady) return;
     const q = dbApi.query(dbApi.ref(db, 'leaderboard'), dbApi.orderByChild('score'), dbApi.limitToLast(100));
     dbApi.onValue(q, (snap) => callback(Object.values(snap.val() || {})));
   }
@@ -257,13 +257,13 @@ export class MultiplayerService {
   // 3. PROFILE: เหรียญ + Artifact (/profiles/<key>)
   // ==========================================================================
   subscribeProfile(callback) {
-    if (!isFirebaseReady) {
-      this._localProfileCb = callback;
-      callback(normalizeProfile(readLocalJSON(LS.profile, null), this.profileKey));
-      return;
-    }
+    this._localProfileCb = callback;
+    callback(normalizeProfile(readLocalJSON(LS.profile, null), this.profileKey));
+    if (!isFirebaseReady) return;
     dbApi.onValue(dbApi.ref(db, `profiles/${this.profileKey}`), (snap) => {
-      callback(normalizeProfile(snap.val(), this.profileKey));
+      const norm = normalizeProfile(snap.val(), this.profileKey);
+      writeLocalJSON(LS.profile, norm);
+      callback(norm);
     });
   }
 

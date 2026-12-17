@@ -737,7 +737,7 @@ export class DestructibleTerrain {
     const rng = createSeededRandom(seed);
     const heights = new Float32Array(this.width);
     const shape = stage?.terrainShape || 'rolling';
-    const pal = stage?.palette || FANTASY_STAGES[0].palette;
+    const pal = { ...FANTASY_STAGES[0].palette, ...(stage?.palette || {}) };
 
     const p1 = rng() * Math.PI * 2;
     const p2 = rng() * Math.PI * 2;
