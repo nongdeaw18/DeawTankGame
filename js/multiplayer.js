@@ -16,7 +16,7 @@
  * ============================================================================
  */
 
-import { db, dbApi, isFirebaseReady, DEFAULT_GAME_SETTINGS, mergeSettings } from './firebase-config.js?v=step3';
+import { db, dbApi, isFirebaseReady, DEFAULT_GAME_SETTINGS, mergeSettings } from './firebase-config.js?v=step4';
 
 const LS = {
   settings: 'aa_settings_v2',

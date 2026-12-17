@@ -11,13 +11,13 @@
  * ============================================================================
  */
 
-import { DEFAULT_GAME_SETTINGS } from './firebase-config.js?v=step3';
+import { DEFAULT_GAME_SETTINGS } from './firebase-config.js?v=step4';
 import {
   AvatarUploadManager,
   createDefaultAvatar,
   estimateBase64KB,
   fileToResizedDataUrl,
-} from './avatar-camera.js?v=step3';
+} from './avatar-camera.js?v=step4';
 import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
@@ -51,9 +51,9 @@ import {
   describeArtifact,
   isSuddenDeath,
   getWaterLevel,
-} from './physics-weapons.js?v=step3';
-import { GameRenderer } from './renderer.js?v=step3';
-import { MultiplayerService, getEquippedArtifacts } from './multiplayer.js?v=step3';
+} from './physics-weapons.js?v=step4';
+import { GameRenderer } from './renderer.js?v=step4';
+import { MultiplayerService, getEquippedArtifacts } from './multiplayer.js?v=step4';
 
 const ADMIN_PIN = '12345';
 
@@ -283,6 +283,7 @@ class ArtilleryArenaApp {
     this.betaPortraitCanvas = document.getElementById('hud-beta-portrait-canvas');
 
     this._installPinchZoomGuard();
+    this._installLandscapeFullscreen();
     this._bindLobbyUI();
     this._bindGameControls();
     this._bindShopUI();
@@ -321,6 +322,39 @@ class ArtilleryArenaApp {
       },
       { passive: false }
     );
+  }
+
+  /**
+   * เมื่อเอียงจอเป็นแนวนอนบนมือถือ ให้บังคับเข้าโหมดเต็มจอ (Fullscreen) อัตโนมัติ
+   * (เบราว์เซอร์มือถือบางตัวต้องรอการแตะหน้าจอ 1 ครั้ง จึงผูกทั้ง orientationchange และ pointerdown)
+   */
+  _installLandscapeFullscreen() {
+    const isMobile = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    const isLandscape = () => window.innerWidth > window.innerHeight;
+
+    const tryEnterFullscreen = () => {
+      if (!isMobile || !isLandscape()) return;
+      const el = document.documentElement;
+      const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+      if (!fsEl) {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (req) {
+          Promise.resolve(req.call(el))
+            .then(() => {
+              if (screen.orientation && screen.orientation.lock) {
+                screen.orientation.lock('landscape').catch(() => {});
+              }
+            })
+            .catch(() => {});
+        }
+      }
+    };
+
+    window.addEventListener('orientationchange', () => setTimeout(tryEnterFullscreen, 120));
+    if (screen.orientation && screen.orientation.addEventListener) {
+      screen.orientation.addEventListener('change', () => setTimeout(tryEnterFullscreen, 120));
+    }
+    document.addEventListener('pointerdown', tryEnterFullscreen, { passive: true });
   }
 
   _createEmptyGameState() {
@@ -484,12 +518,23 @@ class ArtilleryArenaApp {
     document.getElementById('btn-vfx-toggle').addEventListener('click', toggleVfx);
     document.getElementById('btn-game-vfx').addEventListener('click', toggleVfx);
 
+    // เปิด/ปิด Modal เล่นออนไลน์ (เลือก 1v1 / 2v2, สร้างห้อง, เข้าร่วม)
+    const onlineModal = document.getElementById('modal-online');
+    document.getElementById('btn-open-online').addEventListener('click', () => {
+      this.sound.playClick();
+      onlineModal.classList.remove('hidden');
+    });
+    document.getElementById('btn-close-online').addEventListener('click', () => {
+      onlineModal.classList.add('hidden');
+    });
+
     document.getElementById('btn-play-bot').addEventListener('click', () => {
       this.sound.playClick();
       this.startOfflineMatch('bot');
     });
     document.getElementById('btn-play-local-pvp').addEventListener('click', () => {
       this.sound.playClick();
+      onlineModal.classList.add('hidden');
       this.startOfflineMatch('local');
     });
 
@@ -1053,6 +1098,7 @@ class ArtilleryArenaApp {
 
     document.getElementById('screen-lobby').classList.remove('screen-active');
     document.getElementById('screen-game').classList.add('screen-active');
+    document.getElementById('modal-online').classList.add('hidden');
     document.getElementById('gameover-overlay').classList.add('hidden');
 
     // พยายามล็อกแนวนอนผ่าน Screen Orientation API ถ้าเบราว์เซอร์รองรับ
