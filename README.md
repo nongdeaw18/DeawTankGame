@@ -82,11 +82,15 @@ export const firebaseConfig = {
 
 ## 🚀 วิธี Push ขึ้น GitHub และเปิดใช้งาน GitHub Pages
 
-1. สร้าง Repository ใหม่บน GitHub ชื่อ `DeawTankGame` (ตั้งเป็น Public) เพื่อแยกเป็นโปรเจกต์ใหม่ไม่ทับโปรเจกต์อื่น
-2. เปิด Terminal ในโฟลเดอร์โปรเจกต์ `DeawTankGame` แล้วรันคำสั่งต่อไปนี้:
+1. สร้าง Repository ใหม่บน GitHub ชื่อเช่น `artillery-arena-online` (ตั้งเป็น Public)
+2. เปิด Terminal ในโฟลเดอร์โปรเจกต์ แล้วรันคำสั่งต่อไปนี้:
 
 ```bash
-git remote add origin https://github.com/<USERNAME>/DeawTankGame.git
+git init
+git add .
+git commit -m "Initial commit: Artillery Arena Online"
+git branch -M main
+git remote add origin https://github.com/<USERNAME>/artillery-arena-online.git
 git push -u origin main
 ```
 
@@ -95,7 +99,7 @@ git push -u origin main
    - **Source:** เลือก `Deploy from a branch`
    - **Branch:** เลือก `main` และโฟลเดอร์ `/ (root)` แล้วกด **Save**
 5. รอประมาณ 1–2 นาที เว็บเกมจะพร้อมใช้งานผ่าน HTTPS ที่ลิงก์:
-   `https://<USERNAME>.github.io/DeawTankGame/`
+   `https://<USERNAME>.github.io/artillery-arena-online/`
    *(เนื่องจาก GitHub Pages เป็น HTTPS ฟีเจอร์เปิดกล้องถ่ายใบหน้าบนมือถือจะทำงานได้สมบูรณ์ทันที!)*
 
 ---

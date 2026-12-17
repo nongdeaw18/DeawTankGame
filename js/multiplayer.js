@@ -16,7 +16,7 @@
  * ============================================================================
  */
 
-import { db, dbApi, isFirebaseReady, DEFAULT_GAME_SETTINGS, mergeSettings } from './firebase-config.js?v=step7';
+import { db, dbApi, isFirebaseReady, DEFAULT_GAME_SETTINGS, mergeSettings } from './firebase-config.js?v=step9';
 
 const LS = {
   settings: 'aa_settings_v2',
@@ -62,6 +62,8 @@ export function createDefaultProfile(key) {
     name: 'Commander',
     avatar: '',
     coins: 150,
+    winCoins: 0,
+    xp: 0,
     inventory: {},
     equipped: { hat: '', frame: '', title: '' },
   };
@@ -194,13 +196,13 @@ export class MultiplayerService {
     dbApi.onValue(q, (snap) => callback(Object.values(snap.val() || {})));
   }
 
-  async recordMatchResult({ name, avatar, vehicleId, vehicleIcon, mode, won, artifacts }) {
+  async recordMatchResult({ name, avatar, vehicleId, vehicleIcon, mode, won, artifacts, level = 1, tierClass = 1, winCoinsGain = 0 }) {
     const key = this.profileKey;
-    const pointsGain = won ? (mode === '2v2' ? 35 : 25) : 5;
+    const pointsGain = won ? (mode === '2v2' ? 35 : 25) : 0;
 
     const apply = (prev) => {
       const b = prev || {
-        key, wins: 0, losses: 0, wins1v1: 0, losses1v1: 0, wins2v2: 0, losses2v2: 0, score: 0,
+        key, wins: 0, losses: 0, wins1v1: 0, losses1v1: 0, wins2v2: 0, losses2v2: 0, score: 0, winCoins: 0, level: 1, tierClass: 1,
       };
       return {
         ...b,
@@ -210,6 +212,9 @@ export class MultiplayerService {
         vehicleId: vehicleId || b.vehicleId || 'tank',
         vehicleIcon: vehicleIcon || b.vehicleIcon || '🛡️',
         artifacts: artifacts || {},
+        level: Math.max(b.level || 1, level),
+        tierClass: Math.max(b.tierClass || 1, tierClass),
+        winCoins: (b.winCoins || 0) + (won ? winCoinsGain : 0),
         wins: (b.wins || 0) + (won ? 1 : 0),
         losses: (b.losses || 0) + (won ? 0 : 1),
         wins1v1: (b.wins1v1 || 0) + (mode === '1v1' && won ? 1 : 0),

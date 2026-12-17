@@ -478,10 +478,30 @@ export const STANDARD_CRATE_EFFECTS = {
 export const ARTIFACT_SLOTS = { hat: 'หมวก/มงกุฎ', frame: 'กรอบรูป', title: 'ฉายา' };
 
 export const ARTIFACT_CATALOG = {
-  crown_gold: { id: 'crown_gold', slot: 'hat', name: 'มงกุฎราชันย์', icon: '👑', price: 120, stat: 'dmgPct', base: 5, per: 2 },
-  helmet_steel: { id: 'helmet_steel', slot: 'hat', name: 'หมวกเหล็กกล้า', icon: '⛑️', price: 90, stat: 'defPct', base: 5, per: 2 },
-  wizard_hat: { id: 'wizard_hat', slot: 'hat', name: 'หมวกพ่อมด', icon: '🎩', price: 100, stat: 'ultPct', base: 10, per: 5 },
-  pilot_cap: { id: 'pilot_cap', slot: 'hat', name: 'หมวกนักบิน', icon: '🧢', price: 70, stat: 'fuelPct', base: 15, per: 5 },
+  crown_gold: { id: 'crown_gold', slot: 'hat', name: 'มงกุฎราชันย์', icon: '👑', price: 120, stat: 'dmgPct', base: 5, per: 2, offsetX: 0, offsetY: 0 },
+  helmet_steel: { id: 'helmet_steel', slot: 'hat', name: 'หมวกเหล็กกล้า', icon: '⛑️', price: 90, stat: 'defPct', base: 5, per: 2, offsetX: 0, offsetY: 0 },
+  wizard_hat: { id: 'wizard_hat', slot: 'hat', name: 'หมวกพ่อมด', icon: '🎩', price: 100, stat: 'ultPct', base: 10, per: 5, offsetX: 0, offsetY: 0 },
+  pilot_cap: { id: 'pilot_cap', slot: 'hat', name: 'หมวกนักบิน', icon: '🧢', price: 70, stat: 'fuelPct', base: 15, per: 5, offsetX: 0, offsetY: 0 },
+  hat_01: { id: 'hat_01', slot: 'hat', name: 'หมวกครูเดียวเหล็กกล้า', icon: '⛑️', price: 60, stat: 'defPct', base: 6, per: 2, offsetX: 0, offsetY: 0 },
+  hat_02: { id: 'hat_02', slot: 'hat', name: 'หมวกแคปสายลม', icon: '🧢', price: 70, stat: 'windResPct', base: 14, per: 4, offsetX: 0, offsetY: 0 },
+  hat_03: { id: 'hat_03', slot: 'hat', name: 'หมวกเบเร่ต์พลปืน', icon: '🪖', price: 85, stat: 'dmgPct', base: 6, per: 2, offsetX: 0, offsetY: 0 },
+  hat_04: { id: 'hat_04', slot: 'hat', name: 'หมวกหม้อต้มนักวิทย์', icon: '⚗️', price: 95, stat: 'ultPct', base: 12, per: 4, offsetX: 0, offsetY: -2 },
+  hat_05: { id: 'hat_05', slot: 'hat', name: 'หมวกฟางชาวนาสายชิล', icon: '👒', price: 65, stat: 'fuelPct', base: 15, per: 5, offsetX: 0, offsetY: 0 },
+  hat_06: { id: 'hat_06', slot: 'hat', name: 'หมวกปีกกว้างทะเลทราย', icon: '🤠', price: 80, stat: 'windResPct', base: 16, per: 5, offsetX: 0, offsetY: -1 },
+  hat_07: { id: 'hat_07', slot: 'hat', name: 'หมวกบีนนี่หิมะ', icon: '🧶', price: 75, stat: 'hpFlat', base: 14, per: 5, offsetX: 0, offsetY: 0 },
+  hat_08: { id: 'hat_08', slot: 'hat', name: 'หมวกกันน็อกซิ่ง', icon: '🏍️', price: 90, stat: 'fuelPct', base: 20, per: 6, offsetX: 0, offsetY: 0 },
+  hat_09: { id: 'hat_09', slot: 'hat', name: 'หมวกมงกุฎจิ๋วผู้ชนะ', icon: '👑', price: 150, stat: 'dmgPct', base: 10, per: 3, offsetX: 0, offsetY: -2 },
+  hat_10: { id: 'hat_10', slot: 'hat', name: 'หมวกหูแมวไซเบอร์', icon: '🐱', price: 110, stat: 'critPct', base: 10, per: 3, offsetX: 0, offsetY: -1 },
+  hat_11: { id: 'hat_11', slot: 'hat', name: 'หมวกกะลาสีเรือรบ', icon: '⚓', price: 85, stat: 'hpFlat', base: 16, per: 6, offsetX: 0, offsetY: -1 },
+  hat_12: { id: 'hat_12', slot: 'hat', name: 'หมวกพ่อครัวกระทะร้อน', icon: '👨‍🍳', price: 95, stat: 'dmgPct', base: 7, per: 2, offsetX: 0, offsetY: -3 },
+  hat_13: { id: 'hat_13', slot: 'hat', name: 'หมวกไวกิ้งเขาโค้ง', icon: '🛡️', price: 120, stat: 'defPct', base: 9, per: 3, offsetX: 0, offsetY: -1 },
+  hat_14: { id: 'hat_14', slot: 'hat', name: 'หมวกนักบินอวกาศ', icon: '👩‍🚀', price: 130, stat: 'windResPct', base: 20, per: 6, offsetX: 0, offsetY: 0 },
+  hat_15: { id: 'hat_15', slot: 'hat', name: 'หมวกปีศาจน้อยเดือด', icon: '😈', price: 140, stat: 'critPct', base: 12, per: 4, offsetX: 0, offsetY: -1 },
+  hat_16: { id: 'hat_16', slot: 'hat', name: 'หมวกเทวดาน้อย', icon: '😇', price: 135, stat: 'hpFlat', base: 22, per: 7, offsetX: 0, offsetY: -3 },
+  hat_17: { id: 'hat_17', slot: 'hat', name: 'หมวกนินจาเงา', icon: '🥷', price: 125, stat: 'critPct', base: 11, per: 3, offsetX: 0, offsetY: 0 },
+  hat_18: { id: 'hat_18', slot: 'hat', name: 'หมวกเจ้าป่าสิงโต', icon: '🦁', price: 130, stat: 'ultPct', base: 15, per: 5, offsetX: 0, offsetY: -1 },
+  hat_19: { id: 'hat_19', slot: 'hat', name: 'หมวกสายฟ้าฟาด', icon: '⚡', price: 145, stat: 'dmgPct', base: 9, per: 3, offsetX: 0, offsetY: -2 },
+  hat_20: { id: 'hat_20', slot: 'hat', name: 'หมวกแห่งความสมดุล', icon: '☯️', price: 160, stat: 'coinPct', base: 20, per: 7, offsetX: 0, offsetY: -1 },
   frame_fire: { id: 'frame_fire', slot: 'frame', name: 'กรอบเพลิงมังกร', icon: '🔥', price: 110, stat: 'hpFlat', base: 10, per: 5, color: '#f97316' },
   frame_ice: { id: 'frame_ice', slot: 'frame', name: 'กรอบน้ำแข็งนิรันดร์', icon: '❄️', price: 100, stat: 'windResPct', base: 15, per: 6, color: '#38bdf8' },
   frame_gold: { id: 'frame_gold', slot: 'frame', name: 'กรอบทองคำ', icon: '🪙', price: 90, stat: 'coinPct', base: 15, per: 7, color: '#facc15' },
@@ -790,7 +810,7 @@ export class DestructibleTerrain {
       }
     }
 
-    // วาดกราฟิกพื้นดินตามธีมด่านลง Offscreen Canvas
+    // วาดกราฟิกพื้นดินตามธีมด่านลง Offscreen Canvas (รองรับรูปพื้นดินกำหนดเอง)
     const ctx = this.ctx;
     ctx.clearRect(0, 0, this.width, this.height);
 
@@ -811,8 +831,27 @@ export class DestructibleTerrain {
     ctx.fillStyle = soilGrad;
     ctx.fill();
 
-    // ลวดลายชั้นหิน/คริสตัลภายในดิน
     ctx.clip();
+    // ถ้าระบุรูปพื้นดินกำหนดเอง ให้วาดทับแบบ Pattern
+    if (stage?.groundImage) {
+      const gImg = new Image();
+      gImg.crossOrigin = 'anonymous';
+      gImg.onload = () => {
+        try {
+          const pat = ctx.createPattern(gImg, 'repeat');
+          if (pat) {
+            ctx.save();
+            ctx.globalCompositeOperation = 'source-atop';
+            ctx.fillStyle = pat;
+            ctx.fillRect(0, 0, this.width, this.height);
+            ctx.restore();
+          }
+        } catch {
+          // fallback ใช้สี gradient เดิม
+        }
+      };
+      gImg.src = stage.groundImage;
+    }
     ctx.fillStyle = 'rgba(255, 255, 255, 0.05)';
     for (let i = 0; i < 48; i++) {
       const rx = rng() * this.width;
@@ -1111,3 +1150,120 @@ export function computeBotShot(bot, enemies, crates, wind, gravity) {
     facing,
   };
 }
+
+/**
+ * ============================================================================
+ * ขั้นที่ 5: 9 ฤดูกาล (Seasons) — สุ่มหรือเลือกเองได้ มีผลต่อฉากและตัวละครจริง
+ * ============================================================================
+ */
+export const SEASONS = {
+  normal:       { id: 'normal',       name: 'เวลาปกติ (Normal)',              icon: '☀️', windMul: 1.0,  speedMul: 1.0,  fog: false, tideStep: 0,  desc: 'สภาพอากาศปกติ ไม่มีผลกระทบพิเศษ' },
+  thunderstorm: { id: 'thunderstorm', name: 'ฟ้าร้องฟ้าผ่า (Thunderstorm)', icon: '⛈️', windMul: 1.25, speedMul: 0.95, fog: false, tideStep: 0,  desc: 'สุ่มฟ้าผ่าลงมาโดนตัวละครหรือพื้นที่ทุกเทิร์น!' },
+  rain:         { id: 'rain',         name: 'ฝนตก (Rain)',                   icon: '🌧️', windMul: 1.35, speedMul: 0.92, fog: false, tideStep: 0,  desc: 'ฝนตกหนักทำให้ลมแรงขึ้น +35%' },
+  snow:         { id: 'snow',         name: 'หิมะตก (Snow)',                  icon: '❄️', windMul: 1.1,  speedMul: 0.7,  fog: false, tideStep: 0,  desc: 'หิมะตกหนาทำให้รถเคลื่อนที่ช้าลง -30%' },
+  sandstorm:    { id: 'sandstorm',    name: 'พายุทราย (Sandstorm)',           icon: '🏜️', windMul: 1.3,  speedMul: 0.85, fog: false, tideStep: 0,  desc: 'พายุทรายพัดแรง ลม +30% เดินช้าลง -15%' },
+  gale:         { id: 'gale',         name: 'ลมกรรโชกแรง (Gale Surge)',       icon: '💨', windMul: 1.65, speedMul: 1.0,  fog: false, tideStep: 0,  desc: 'ลมกรรโชกแรงมาก +65%!' },
+  quake:        { id: 'quake',        name: 'แผ่นดินไหว/พื้นทรุด (Quake)',   icon: '🌋', windMul: 1.0,  speedMul: 0.9,  fog: false, tideStep: 0,  desc: 'แผ่นดินไหวสุ่มทำพื้นดินทรุดแหว่งทุกเทิร์น' },
+  fog:          { id: 'fog',          name: 'หมอกหนาทึบ (Dense Fog)',         icon: '🌫️', windMul: 0.8,  speedMul: 0.95, fog: true,  tideStep: 0,  desc: 'หมอกหนาทึบคลุมสนามรบ บดบังทัศนวิสัย' },
+  hightide:     { id: 'hightide',     name: 'น้ำขึ้นฉับพลัน (High Tide)',     icon: '🌊', windMul: 1.15, speedMul: 0.95, fog: false, tideStep: 14, desc: 'ระดับน้ำหนุนสูงขึ้นเรื่อยๆ ทุกเทิร์น!' },
+};
+
+/**
+ * ============================================================================
+ * ขั้นที่ 6: ฟังก์ชันพิเศษสไตล์ Gunbound (Dropdown) + ระบบเอฟเฟกต์ Front/Back
+ * ============================================================================
+ */
+export const GUNBOUND_SPECIALS = {
+  none:     { id: 'none',     name: 'ไม่มี (Normal)',          icon: '➖', desc: 'โจมตีปกติ' },
+  stun:     { id: 'stun',     name: 'สตั้น (Stun)',            icon: '💫', desc: 'เป้าหมายมึนงง ข้ามเทิร์นถัดไป 1 เทิร์น' },
+  vampire:  { id: 'vampire',  name: 'ดูดเลือด (Vampire)',       icon: '🧛', desc: 'ฟื้นฟู HP 40% ของดาเมจที่ทำได้' },
+  freeze:   { id: 'freeze',   name: 'แช่แข็ง (Freeze)',        icon: '🧊', desc: 'เป้าหมายขยับไม่ได้และโดนแรงขึ้น +15%' },
+  poison:   { id: 'poison',   name: 'วางยา/พิษ (Poison DOT)',  icon: '☠️', desc: 'ติดพิษลด HP -10 ทุกเทิร์น นาน 3 เทิร์น' },
+  pierce:   { id: 'pierce',   name: 'ทะลุเกราะ (Armor Pierce)',icon: '🗡️', desc: 'เจาะเกราะและทะลุโล่สะท้อนทั้งหมด' },
+  pushpull: { id: 'pushpull', name: 'ดึง/ผลัก (Push/Pull)',    icon: '🧲', desc: 'แรงกระแทกผลักศัตรูกระเด็นออกจากจุดระเบิด' },
+};
+
+export const DEFAULT_CUSTOM_EFFECT = {
+  name: 'ออร่าเปลวเพลิง',
+  icon: '✨',
+  image: '',
+  affectsPlayer: true,
+  layer: 'front', // 'front' | 'back'
+  offsetX: 0,
+  offsetY: -20,
+  scale: 1.0,
+  stat: 'dmgPct',
+  statVal: 10,
+  special: 'none',
+  sound: { src: '', mode: 'count', count: 1, volume: 0.75 },
+};
+
+export const DEFAULT_CUSTOM_STAGE = {
+  name: 'ด่านใหม่แฟนตาซี',
+  season: 'normal',
+  icon: '🗺️',
+  weather: 'sparkles',
+  terrainShape: 'rolling',
+  effectText: 'ด่านกำหนดเองโดย Admin',
+  bgImage: '',
+  groundImage: '',
+  physics: { gravityMul: 1.0, windMul: 1.0, fuelCostMul: 1.0, damageMul: 1.0, laserDamageMul: 1.0, turnHeal: 0, turnHazardDmg: 0 },
+  palette: {
+    skyTop: '#0b1530', skyMid: '#1d3b66', skyBot: '#3b5278', celestial: 'sun_soft',
+    mountain: 'rgba(15,23,42,0.5)', soilTop: '#5c4033', soilMid: '#3f2e26', soilBot: '#1e1b24',
+    crustOuter: '#22c55e', crustInner: '#86efac', water: 'rgba(14,116,144,0.72)', particle: '#fde047',
+  },
+};
+
+/**
+ * ============================================================================
+ * ขั้นที่ 7: เลเวล 3 คลาส (Tier Classes) + หมวก 20 ชิ้น (ปรับสเตตัส & X/Y ได้)
+ * ============================================================================
+ */
+export const LEVEL_CLASSES = [
+  { tier: 1, minLv: 1,  name: 'คลาส 1: ทหารใหม่',      icon: '🔰', color: '#94a3b8' },
+  { tier: 2, minLv: 5,  name: 'คลาส 2: จอมทัพเหล็ก',   icon: '⚔️', color: '#38bdf8' },
+  { tier: 3, minLv: 10, name: 'คลาส 3: ตำนานราชันย์', icon: '👑', color: '#fde047' },
+];
+
+export function getLevelFromXp(xp = 0) {
+  let lv = 1;
+  let rem = Math.max(0, Number(xp) || 0);
+  while (rem >= lv * 100 && lv < 99) {
+    rem -= lv * 100;
+    lv += 1;
+  }
+  return { level: lv, currentXp: rem, nextXp: lv * 100 };
+}
+
+export function getLevelClass(level = 1) {
+  let out = LEVEL_CLASSES[0];
+  for (const c of LEVEL_CLASSES) {
+    if (level >= c.minLv) out = c;
+  }
+  return out;
+}
+
+/** หมวกเริ่มต้น 20 ชิ้น (Admin ปรับค่าสเตตัส, X/Y, ราคา และเสียงได้อิสระ) */
+export const DEFAULT_HATS_20 = {
+  hat_01: { id: 'hat_01', name: 'หมวกครูเดียวเหล็กกล้า',     icon: '⛑️', price: 60,  stat: 'defPct',     base: 6,  per: 2, offsetX: 0, offsetY: 0 },
+  hat_02: { id: 'hat_02', name: 'หมวกแคปสายลม',             icon: '🧢', price: 70,  stat: 'windResPct', base: 14, per: 4, offsetX: 0, offsetY: 0 },
+  hat_03: { id: 'hat_03', name: 'หมวกเบเร่ต์พลปืน',          icon: '🪖', price: 85,  stat: 'dmgPct',     base: 6,  per: 2, offsetX: 0, offsetY: 0 },
+  hat_04: { id: 'hat_04', name: 'หมวกหม้อต้มนักวิทย์',       icon: '⚗️', price: 95,  stat: 'ultPct',     base: 12, per: 4, offsetX: 0, offsetY: -2 },
+  hat_05: { id: 'hat_05', name: 'หมวกฟางชาวนาสายชิล',        icon: '👒', price: 65,  stat: 'fuelPct',    base: 15, per: 5, offsetX: 0, offsetY: 0 },
+  hat_06: { id: 'hat_06', name: 'หมวกปีกกว้างทะเลทราย',      icon: '🤠', price: 80,  stat: 'windResPct', base: 16, per: 5, offsetX: 0, offsetY: -1 },
+  hat_07: { id: 'hat_07', name: 'หมวกบีนนี่หิมะ',             icon: '🧶', price: 75,  stat: 'hpFlat',     base: 14, per: 5, offsetX: 0, offsetY: 0 },
+  hat_08: { id: 'hat_08', name: 'หมวกกันน็อกซิ่ง',            icon: '🏍️', price: 90,  stat: 'fuelPct',    base: 20, per: 6, offsetX: 0, offsetY: 0 },
+  hat_09: { id: 'hat_09', name: 'หมวกมงกุฎจิ๋วผู้ชนะ',       icon: '👑', price: 150, stat: 'dmgPct',     base: 10, per: 3, offsetX: 0, offsetY: -2 },
+  hat_10: { id: 'hat_10', name: 'หมวกหูแมวไซเบอร์',          icon: '🐱', price: 110, stat: 'critPct',    base: 10, per: 3, offsetX: 0, offsetY: -1 },
+  hat_11: { id: 'hat_11', name: 'หมวกกะลาสีเรือรบ',          icon: '⚓', price: 85,  stat: 'hpFlat',     base: 16, per: 6, offsetX: 0, offsetY: -1 },
+  hat_12: { id: 'hat_12', name: 'หมวกพ่อครัวกระทะร้อน',      icon: '👨‍🍳', price: 95,  stat: 'dmgPct',     base: 7,  per: 2, offsetX: 0, offsetY: -3 },
+  hat_13: { id: 'hat_13', name: 'หมวกไวกิ้งเขาโค้ง',          icon: '🛡️', price: 120, stat: 'defPct',     base: 9,  per: 3, offsetX: 0, offsetY: -1 },
+  hat_14: { id: 'hat_14', name: 'หมวกนักบินอวกาศ',           icon: '👩‍🚀', price: 130, stat: 'windResPct', base: 20, per: 6, offsetX: 0, offsetY: 0 },
+  hat_15: { id: 'hat_15', name: 'หมวกปีศาจน้อยเดือด',         icon: '😈', price: 140, stat: 'critPct',    base: 12, per: 4, offsetX: 0, offsetY: -1 },
+  hat_16: { id: 'hat_16', name: 'หมวกเทวดาน้อย',             icon: '😇', price: 135, stat: 'hpFlat',     base: 22, per: 7, offsetX: 0, offsetY: -3 },
+  hat_17: { id: 'hat_17', name: 'หมวกนินจาเงา',              icon: '🥷', price: 125, stat: 'critPct',    base: 11, per: 3, offsetX: 0, offsetY: 0 },
+  hat_18: { id: 'hat_18', name: 'หมวกเจ้าป่าสิงโต',          icon: '🦁', price: 130, stat: 'ultPct',     base: 15, per: 5, offsetX: 0, offsetY: -1 },
+  hat_19: { id: 'hat_19', name: 'หมวกสายฟ้าฟาด',             icon: '⚡', price: 145, stat: 'dmgPct',     base: 9,  per: 3, offsetX: 0, offsetY: -2 },
+  hat_20: { id: 'hat_20', name: 'หมวกแห่งความสมดุล',         icon: '☯️', price: 160, stat: 'coinPct',    base: 20, per: 7, offsetX: 0, offsetY: -1 },
+};

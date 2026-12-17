@@ -24,7 +24,7 @@ import {
   orderByChild,
   limitToLast,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { DEFAULT_VEHICLES, DEFAULT_CUSTOM_VEHICLE } from './physics-weapons.js?v=step7';
+import { DEFAULT_VEHICLES, DEFAULT_CUSTOM_VEHICLE } from './physics-weapons.js?v=step9';
 
 /**
  * ----------------------------------------------------------------------------
@@ -62,11 +62,56 @@ export const DEFAULT_GAME_SETTINGS = {
   // โหมด Sudden Death
   suddenDeath: { enabled: true, startTurn: 14, riseStep: 18, meteors: 2, damageBonusPct: 25 },
 
-  // เหรียญรางวัลจบแมตช์
-  coins: { win: 60, lose: 15, botWin: 25, botLose: 5 },
+  // เหรียญรางวัลจบแมตช์ (ได้เหรียญเฉพาะเมื่อชนะเท่านั้นตามกติกาขั้นที่ 7)
+  coins: { win: 60, lose: 0, botWin: 30, botLose: 0 },
 
   // กติกาชิง Artifact ของผู้แพ้ (Winner-Takes-All) ในโหมดออนไลน์
   artifactStakes: true,
+
+  // เลือกด่าน / ฤดูกาล (random หรือระบุ id) + ด่านเพิ่มเอง
+  selectedStage: 'random',
+  selectedSeason: 'random',
+  customStages: {},
+
+  // เอฟเฟกต์ติดตัวละคร (Front/Back, X/Y, .gif, สเตตัส, Gunbound Special)
+  customEffects: {},
+
+  // ปรับแก้สเตตัส/พิกัด X,Y/เสียงของหมวกทั้ง 20+ ชิ้น
+  hatOverrides: {},
+
+  // เสียงทุกหมวดตามขั้นที่ 9 (เก็บเฉพาะ ID/DataURL พร้อม volume, mode, count)
+  sfx: {
+    engine: { src: '', mode: 'count', count: 1, volume: 0.6 },
+    turret: { src: '', mode: 'count', count: 1, volume: 0.6 },
+    vehHit: { src: '', mode: 'count', count: 1, volume: 0.75 },
+    bulletSplit: { src: '', mode: 'count', count: 1, volume: 0.75 },
+    bulletSplash: { src: '', mode: 'count', count: 1, volume: 0.75 },
+    effectOn: { src: '', mode: 'count', count: 1, volume: 0.7 },
+    walkGround: { src: '', mode: 'count', count: 1, volume: 0.5 },
+    crateDrop: { src: '', mode: 'count', count: 1, volume: 0.75 },
+    cratePickup: { src: '', mode: 'count', count: 1, volume: 0.75 },
+    levelUp: { src: '', mode: 'count', count: 1, volume: 0.8 },
+    marketBuy: { src: '', mode: 'count', count: 1, volume: 0.75 },
+    leaderboardOpen: { src: '', mode: 'count', count: 1, volume: 0.6 },
+    chargeRing: { src: '', mode: 'count', count: 1, volume: 0.5 },
+    toastNotify: { src: '', mode: 'count', count: 1, volume: 0.65 },
+    roomEvent: { src: '', mode: 'count', count: 1, volume: 0.7 },
+    special_stun: { src: '', mode: 'count', count: 1, volume: 0.75 },
+    special_vampire: { src: '', mode: 'count', count: 1, volume: 0.75 },
+    special_freeze: { src: '', mode: 'count', count: 1, volume: 0.75 },
+    special_poison: { src: '', mode: 'count', count: 1, volume: 0.75 },
+    special_pierce: { src: '', mode: 'count', count: 1, volume: 0.75 },
+    special_pushpull: { src: '', mode: 'count', count: 1, volume: 0.75 },
+    season_normal: { src: '', mode: 'loop', count: 1, volume: 0.35 },
+    season_thunderstorm: { src: '', mode: 'loop', count: 1, volume: 0.45 },
+    season_rain: { src: '', mode: 'loop', count: 1, volume: 0.4 },
+    season_snow: { src: '', mode: 'loop', count: 1, volume: 0.35 },
+    season_sandstorm: { src: '', mode: 'loop', count: 1, volume: 0.4 },
+    season_gale: { src: '', mode: 'loop', count: 1, volume: 0.4 },
+    season_quake: { src: '', mode: 'loop', count: 1, volume: 0.45 },
+    season_fog: { src: '', mode: 'loop', count: 1, volume: 0.35 },
+    season_hightide: { src: '', mode: 'loop', count: 1, volume: 0.4 },
+  },
 
   // กล่องดรอป
   cratesEnabled: true,
@@ -116,6 +161,10 @@ export function mergeSettings(remote) {
     customBullets: { ...(r.customBullets || {}) },
     missSound: { ...d.missSound, ...(r.missSound || {}) },
     stageAudio: { ...(r.stageAudio || {}) },
+    customStages: { ...(r.customStages || {}) },
+    customEffects: { ...(r.customEffects || {}) },
+    hatOverrides: { ...(r.hatOverrides || {}) },
+    sfx: { ...d.sfx, ...(r.sfx || {}) },
     vehicles,
   };
 }
