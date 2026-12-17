@@ -24,7 +24,7 @@ import {
   orderByChild,
   limitToLast,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
-import { DEFAULT_VEHICLES, DEFAULT_CUSTOM_VEHICLE } from './physics-weapons.js?v=step2';
+import { DEFAULT_VEHICLES, DEFAULT_CUSTOM_VEHICLE } from './physics-weapons.js?v=step3';
 
 /**
  * ----------------------------------------------------------------------------

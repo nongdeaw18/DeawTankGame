@@ -11,13 +11,13 @@
  * ============================================================================
  */
 
-import { DEFAULT_GAME_SETTINGS } from './firebase-config.js?v=step2';
+import { DEFAULT_GAME_SETTINGS } from './firebase-config.js?v=step3';
 import {
   AvatarUploadManager,
   createDefaultAvatar,
   estimateBase64KB,
   fileToResizedDataUrl,
-} from './avatar-camera.js?v=step2';
+} from './avatar-camera.js?v=step3';
 import {
   WORLD_WIDTH,
   WORLD_HEIGHT,
@@ -51,9 +51,9 @@ import {
   describeArtifact,
   isSuddenDeath,
   getWaterLevel,
-} from './physics-weapons.js?v=step2';
-import { GameRenderer } from './renderer.js?v=step2';
-import { MultiplayerService, getEquippedArtifacts } from './multiplayer.js?v=step2';
+} from './physics-weapons.js?v=step3';
+import { GameRenderer } from './renderer.js?v=step3';
+import { MultiplayerService, getEquippedArtifacts } from './multiplayer.js?v=step3';
 
 const ADMIN_PIN = '12345';
 
@@ -2175,7 +2175,7 @@ class ArtilleryArenaApp {
     const active = isSuddenDeath(g.turnNumber, sd);
     if (active && !g.suddenDeath) {
       this.sound.playExplosion(true);
-      this.showToast('🔥 SUDDEN DEATH! น้ำหนุนสูง อุกกาบาตถล่ม ดาเมจเพิ่มขึ้น!', 'error');
+      this.showToast('🔥 SUDDEN DEATH! น้ำหนุนสูงขึ้นทุกเทิร์นและดาเมจเพิ่มขึ้น!', 'error');
     }
     g.suddenDeath = active;
     g.waterLevel = getWaterLevel(g.turnNumber, sd);
@@ -2275,15 +2275,6 @@ class ArtilleryArenaApp {
         if (this.settings.cratesEnabled && nextTurnNumber % Math.max(1, this.settings.crateIntervalTurns) === 0) {
           this._spawnAirDropCrate();
         }
-        if (isSuddenDeath(nextTurnNumber, this.settings.suddenDeath)) {
-          const count = Number(this.settings.suddenDeath?.meteors) || 1;
-          const list = Array.from({ length: count }, () => ({
-            x: 120 + Math.random() * (WORLD_WIDTH - 240),
-            vx: (Math.random() - 0.5) * 90,
-          }));
-          this.mp.pushEvent({ type: 'meteors', list });
-          for (const m of list) this._spawnMeteor(m.x, m.vx);
-        }
       }
       return;
     }
@@ -2299,12 +2290,6 @@ class ArtilleryArenaApp {
     g.botThinkTimer = 0;
 
     this._updateSuddenDeathState();
-    if (g.suddenDeath) {
-      const count = Number(this.settings.suddenDeath?.meteors) || 1;
-      for (let i = 0; i < count; i++) {
-        this._spawnMeteor(120 + Math.random() * (WORLD_WIDTH - 240), (Math.random() - 0.5) * 90);
-      }
-    }
     this._settleAllPlayers();
     if (this._checkVictory()) return;
 
