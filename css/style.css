@@ -430,14 +430,14 @@ body {
 }
 
 .hud-stage-badge {
-  font-size: 0.66rem;
+  font-size: 0.58rem;
   font-weight: 700;
   color: #e0f2fe;
-  background: rgba(56, 189, 248, 0.18);
-  border: 1px solid rgba(56, 189, 248, 0.4);
+  background: rgba(56, 189, 248, 0.16);
+  border: 1px solid rgba(56, 189, 248, 0.35);
   border-radius: 999px;
-  padding: 2px 9px;
-  max-width: 290px;
+  padding: 1px 7px;
+  max-width: 210px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -888,42 +888,50 @@ body {
 }
 
 .hud-bottom-info {
-  width: 100%;
-  padding: 4px 10px;
-  gap: 3px;
+  width: fit-content;
+  max-width: 260px;
+  margin: 0 auto;
+  padding: 3px 9px;
+  gap: 2px;
+  border-radius: 10px;
+  background: rgba(10, 15, 29, 0.78);
+  border: 1px solid rgba(56, 189, 248, 0.32);
 }
 
 .hud-bottom-top-row {
   width: 100%;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  flex-wrap: nowrap;
 }
 
 .sudden-death-badge {
   background: rgba(220, 38, 38, 0.85);
   border: 1px solid #fecaca;
   color: #fff;
-  font-size: 0.66rem;
+  font-size: 0.58rem;
   font-weight: 900;
-  padding: 1px 7px;
+  padding: 1px 6px;
   border-radius: 999px;
   animation: pulseUrgent 0.6s infinite alternate;
 }
 
 .turn-banner {
-  font-size: 0.78rem;
+  font-size: 0.68rem;
   font-weight: 800;
   color: var(--accent);
   white-space: nowrap;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hud-metrics {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 7px;
 }
 
 .wind-widget,
@@ -972,15 +980,17 @@ body {
   color: #fca5a5;
 }
 
-/* Active Buffs Pill Bar (อยู่ด้านล่างเหนือแผงควบคุม) */
+/* Active Buffs Pill Bar (อยู่ตรงกลางด้านล่างเหนือกล่องสถานะเล็กๆ) */
 .hud-active-buffs {
   position: absolute;
-  bottom: 122px;
+  bottom: 62px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 18;
   display: flex;
-  gap: 6px;
+  gap: 4px;
+  flex-wrap: wrap;
+  justify-content: center;
   pointer-events: none;
 }
 
@@ -988,9 +998,9 @@ body {
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid var(--accent);
   color: #fde68a;
-  font-size: 0.72rem;
+  font-size: 0.62rem;
   font-weight: 700;
-  padding: 3px 10px;
+  padding: 2px 7px;
   border-radius: 999px;
 }
 
@@ -1163,14 +1173,15 @@ body {
   transition: width 0.1s linear;
 }
 
-/* Center Power Gauge */
+/* Center Status Cluster (กล่องสถานะเล็กๆ ตรงกลางด้านล่าง) */
 .power-center-cluster {
-  flex: 1;
-  max-width: 360px;
+  flex: 0 1 auto;
+  max-width: 265px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  padding-bottom: 4px;
+  align-items: center;
+  gap: 2px;
+  padding-bottom: 2px;
 }
 
 .power-bar-wrapper {
@@ -1461,7 +1472,32 @@ body {
 
 .modal-admin-card { max-width: 720px; }
 .modal-lb-card { max-width: 680px; }
-.gameover-card { max-width: 420px; text-align: center; padding: 24px; gap: 12px; }
+.gameover-card {
+  max-width: 340px;
+  text-align: center;
+  padding: 14px 16px;
+  gap: 7px;
+  overflow-y: auto;
+  max-height: 92dvh;
+}
+.gameover-card h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.gameover-card p {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.gameover-card .modal-actions {
+  margin-top: 4px;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.gameover-card .modal-actions .btn {
+  padding: 7px 12px;
+  font-size: 0.8rem;
+}
 
 .modal-header {
   display: flex;
@@ -1910,16 +1946,18 @@ body {
 }
 
 /* GameOver */
-.gameover-icon { font-size: 3rem; }
+.gameover-icon { font-size: 1.9rem; line-height: 1; }
 .gameover-stats {
   background: rgba(15, 23, 42, 0.8);
   border-radius: var(--radius-md);
-  padding: 10px 14px;
-  font-size: 0.85rem;
+  padding: 7px 10px;
+  font-size: 0.76rem;
   color: var(--text-muted);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  max-height: 120px;
+  overflow-y: auto;
 }
 
 .btn-hud-fs.needs-fs {
@@ -1980,11 +2018,11 @@ body {
   .virtual-joystick { width: 70px; height: 70px; }
   .joystick-knob { width: 28px; height: 28px; margin-left: -14px; margin-top: -14px; font-size: 0.75rem; }
 
-  .power-center-cluster { padding-bottom: 0; }
-  .hud-bottom-info { padding: 3px 7px; gap: 2px; }
-  .turn-banner { font-size: 0.64rem; }
-  .wind-widget, .timer-widget { font-size: 0.64rem; }
-  .hud-stage-badge { font-size: 0.56rem; padding: 1px 6px; max-width: 210px; }
+  .power-center-cluster { padding-bottom: 0; max-width: 220px; }
+  .hud-bottom-info { padding: 2px 7px; gap: 1px; max-width: 220px; }
+  .turn-banner { font-size: 0.6rem; max-width: 96px; }
+  .wind-widget, .timer-widget { font-size: 0.6rem; }
+  .hud-stage-badge { font-size: 0.54rem; padding: 1px 6px; max-width: 190px; }
 
   .right-cluster { gap: 5px; }
   .right-weapons-col { gap: 3px; }
@@ -2002,7 +2040,14 @@ body {
   .fire-btn-sub { display: none; }
 
   .toast-container { bottom: 68px; }
-  .hud-active-buffs { bottom: 66px; }
+  .hud-active-buffs { bottom: 48px; }
+
+  .gameover-card { max-width: 310px; padding: 10px 14px; gap: 5px; max-height: 94dvh; }
+  .gameover-icon { font-size: 1.5rem; }
+  .gameover-card h2 { font-size: 0.95rem; }
+  .gameover-card p { font-size: 0.72rem; }
+  .gameover-stats { padding: 5px 8px; font-size: 0.7rem; max-height: 90px; }
+  .gameover-card .modal-actions .btn { padding: 6px 10px; font-size: 0.76rem; }
 
   .modal-backdrop { padding: 6px; }
   .modal-card { max-height: 95dvh; }
